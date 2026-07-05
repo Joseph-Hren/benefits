@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visa Digital Benefits Platform</title>
+  <link rel="stylesheet" href="common.css" />
+  <link rel="stylesheet" href="menu.css" />
+</head>
+<body>
+
+  <header class="topnav">
+    <div class="topnav-brand">
+      <img class="topnav-logo" src="assets/visa-logo.svg" alt="Visa" />
+      <span class="topnav-title">Digital Benefits Platform</span>
+    </div>
+    <nav class="topnav-right">
+      <div class="topnav-tabs">
+        <button class="topnav-tab topnav-tab--active" type="button" data-nav="benefits">
+          <span class="topnav-tab-pill">Benefits</span>
+        </button>
+        <button class="topnav-tab" type="button" data-nav="packages">
+          <span class="topnav-tab-pill">Packages</span>
+        </button>
+        <button class="topnav-tab" type="button" data-nav="more">
+          <span class="topnav-tab-pill">More <span class="topnav-chevron"></span></span>
+        </button>
+        <button class="topnav-tab" type="button" data-nav="admin">
+          <span class="topnav-tab-pill">Admin <span class="topnav-chevron"></span></span>
+        </button>
+        <button class="topnav-tab" type="button" data-nav="tools">
+          <span class="topnav-tab-pill">Tools</span>
+        </button>
+      </div>
+      <button class="topnav-profile" type="button" aria-label="Profile">
+        <svg width="24" height="24" viewBox="9 8 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M24 25C19.5817 25 16 28.5817 16 33V35H14V33C14 27.4772 18.4772 23 24 23C29.5228 23 34 27.4772 34 33V35H32V33C32 28.5817 28.4183 25 24 25Z" fill="#FCC015"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M24 19C25.6569 19 27 17.6569 27 16C27 14.3431 25.6569 13 24 13C22.3431 13 21 14.3431 21 16C21 17.6569 22.3431 19 24 19ZM24 21C26.7614 21 29 18.7614 29 16C29 13.2386 26.7614 11 24 11C21.2386 11 19 13.2386 19 16C19 18.7614 21.2386 21 24 21Z" fill="#FFFFFF"/>
+        </svg>
+        <span class="topnav-chevron"></span>
+      </button>
+      <div class="topnav-datetime">
+        <span id="topnav-date"></span>
+        <span id="topnav-time"></span>
+        <span>LAT AM</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="view view--menu" id="view-menu">
+    <div class="page-header">
+      <h1 class="page-title">Benefits</h1>
+      <div class="page-actions">
+        <button class="btn btn--secondary" type="button" id="btn-new-benefit">New Benefit</button>
+        <button class="btn btn--primary" type="button" id="btn-search">
+          <img class="btn-icon" src="assets/icon-search.svg" alt="" />
+          Search
+        </button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="dot dot--core"></span>
+      <span>= Core Benefits</span>
+    </div>
+
+    <table class="benefits-table">
+      <thead>
+        <tr>
+          <th class="col-name">Benefit Name</th>
+          <th class="col-type">Benefit Type</th>
+          <th class="col-id">Benefit ID</th>
+          <th class="col-cards">Card Types</th>
+          <th class="col-date">Effective Start</th>
+          <th class="col-date">Effective End</th>
+          <th class="col-hierarchy">Hierarchy Level</th>
+          <th class="col-status">
+            Status
+            <span class="status-info-wrapper">
+              <img class="status-info-icon" src="assets/icon-info.svg" alt="" />
+              <div class="status-tooltip">
+                <p class="status-tooltip-title">Status Badge Key</p>
+                <div class="status-tooltip-row">
+                  <div class="status-tooltip-badge-col"><span class="badge badge--draft"><img class="badge-icon" src="assets/icon-document.svg" alt="" /><span class="badge-label">Saved Draft</span></span></div>
+                  <p class="status-tooltip-desc">Saved, not yet submitted for approval</p>
+                </div>
+                <div class="status-tooltip-row">
+                  <div class="status-tooltip-badge-col"><span class="badge badge--pending"><img class="badge-icon" src="assets/icon-arrow.svg" alt="" /><span class="badge-label">Pending Approval</span></span></div>
+                  <p class="status-tooltip-desc">Submitted, waiting on approval</p>
+                </div>
+                <div class="status-tooltip-row">
+                  <div class="status-tooltip-badge-col"><span class="badge badge--published"><img class="badge-icon" src="assets/icon-check.svg" alt="" /><span class="badge-label">Published</span></span></div>
+                  <p class="status-tooltip-desc">Approved by all entities.</p>
+                </div>
+                <div class="status-tooltip-row">
+                  <div class="status-tooltip-badge-col"><span class="badge badge--expired"><img class="badge-icon" src="assets/icon-calendar.svg" alt="" /><span class="badge-label">Expired</span></span></div>
+                  <p class="status-tooltip-desc">Past effective end date. If it has never been published, it can be edited.</p>
+                </div>
+                <div class="status-tooltip-row">
+                  <div class="status-tooltip-badge-col"><span class="badge badge--rejected"><img class="badge-icon" src="assets/icon-warning.svg" alt="" /><span class="badge-label">Rejected</span></span></div>
+                  <p class="status-tooltip-desc">Rejected by an approver, returns to draft state once it is edited.</p>
+                </div>
+              </div>
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="benefits-table-body">
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <div class="pagination-left">
+        <label class="items-per-page">
+          <span>Items per page</span>
+          <span class="select-wrapper">
+            <select id="items-per-page-select">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+            <span class="select-chevron"></span>
+          </span>
+        </label>
+        <span class="pagination-summary" id="pagination-summary"></span>
+      </div>
+      <div class="pagination-right" id="pagination-pages">
+      </div>
+    </div>
+  </main>
+
+  <div class="overlay-shade" id="overlay-shade"></div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="overlay-header">
+      <h2 class="overlay-title" id="overlay-title"></h2>
+      <button class="overlay-close" type="button" id="overlay-close">
+        <img class="overlay-close-x" src="assets/X.svg" alt="" width="15" height="15" />
+        <span class="overlay-close-label">Close</span>
+      </button>
+    </div>
+
+    <div class="overlay-status-row">
+      <span class="overlay-status-label">STATUS:</span>
+      <span class="badge" id="overlay-status-badge">
+        <img class="badge-icon" src="" alt="" />
+        <span class="badge-label"></span>
+      </span>
+    </div>
+
+    <div class="status-wizard" id="overlay-wizard">
+    </div>
+
+    <div class="overlay-tabs">
+      <button class="overlay-tab overlay-tab--active" type="button" data-tab="basic-info">Basic Info</button>
+      <button class="overlay-tab" type="button" data-tab="product-details">Product Details</button>
+    </div>
+
+    <div class="overlay-body">
+      <div class="overlay-panel overlay-panel--active" data-panel="basic-info">
+        <div class="basic-info-columns">
+          <div class="basic-info-col">
+            <p class="field-line"><span class="field-label">Benefit ID:</span> <span class="field-value" id="detail-benefit-id"></span></p>
+            <p class="field-line"><span class="field-label">Start Date:</span> <span class="field-value" id="detail-start-date"></span></p>
+            <p class="field-line"><span class="field-label">Core / Optional:</span> <span class="field-value" id="detail-core-optional"></span></p>
+            <p class="field-line"><span class="field-label">Hierarchy level:</span> <span class="field-value" id="detail-hierarchy-level"></span></p>
+
+            <p class="field-group-title" id="detail-version-title"></p>
+            <div id="detail-versions"></div>
+
+            <p class="field-group-title">Card Type(s):</p>
+            <p class="field-value" id="detail-card-types"></p>
+
+            <p class="field-group-title" id="detail-hierarchy-title"></p>
+            <ul class="related-benefits-list" id="detail-related-benefits"></ul>
+          </div>
+          <div class="basic-info-col">
+            <p class="field-group-title">History:</p>
+            <div id="detail-history"></div>
+
+            <p class="field-group-title">Comment:</p>
+            <div id="detail-comment-body"></div>
+
+            <p class="field-group-title">Included in the following Packages:</p>
+            <div id="detail-packages"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay-panel" data-panel="product-details">
+        <p class="product-groups-title">Product Groups:</p>
+        <table class="product-groups-table">
+          <thead>
+            <tr>
+              <th>Card Type</th>
+              <th>Spend Tier IDs</th>
+              <th>Coverage</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody id="product-groups-body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="overlay-actions">
+      <button class="btn btn--secondary" type="button" id="overlay-approve">Approve</button>
+      <button class="btn btn--secondary" type="button" id="overlay-reject">Reject</button>
+      <button class="btn btn--secondary" type="button" id="overlay-add-comment">Add Comment</button>
+      <button class="btn btn--primary" type="button" id="overlay-view-benefit">View benefit page</button>
+    </div>
+  </div>
+
+  <div class="overlay-shade" id="action-shade"></div>
+
+  <div class="overlay overlay--action" id="action-modal" role="dialog" aria-modal="true">
+    <div class="overlay-header">
+      <h2 class="overlay-title action-modal-title-row" id="action-modal-title">
+        <img class="action-modal-icon" id="action-modal-icon" src="" alt="" />
+        <span id="action-modal-title-text"></span>
+      </h2>
+      <button class="overlay-close" type="button" id="action-modal-close-x">
+        <img class="overlay-close-x" src="assets/X.svg" alt="" width="15" height="15" />
+        <span class="overlay-close-label">Close</span>
+      </button>
+    </div>
+    <div class="action-modal-field">
+      <label class="action-modal-label" id="action-modal-label" for="action-modal-textarea"></label>
+      <textarea class="action-modal-textarea" id="action-modal-textarea" maxlength="400"></textarea>
+      <p class="field-error-text" id="action-modal-error" style="display: none;"></p>
+    </div>
+    <div class="overlay-actions action-modal-actions">
+      <button class="btn btn--secondary" type="button" id="action-modal-cancel">Cancel</button>
+      <button class="btn btn--primary" type="button" id="action-modal-submit"></button>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <div class="footer-brand">
+      <svg class="footer-logo" width="71" height="23" viewBox="0 0 71 23" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M50.6986 15.3377C50.7123 11.8369 47.8134 10.3152 45.4937 9.09755C43.9358 8.27981 42.6393 7.59921 42.6617 6.54843C42.6781 5.75329 43.4371 4.90557 45.0931 4.692C47.0325 4.5045 48.9864 4.8451 50.7479 5.67771L51.7566 0.985714C50.0419 0.341244 48.2261 0.00745647 46.3943 0C40.7429 0 36.7376 3.013 36.7014 7.33043C36.6653 10.5143 39.5501 12.3017 41.7286 13.363C43.9629 14.4473 44.7153 15.1439 44.7054 16.1164C44.7054 17.6049 42.9213 18.2587 41.2751 18.285C38.4794 18.3296 36.8224 17.5564 35.5085 16.9434L35.3839 16.8853L34.3357 21.7416C35.6763 22.3593 38.1504 22.8949 40.7166 22.9211C46.7393 22.9211 50.6821 19.9443 50.7019 15.3377H50.6986ZM26.9429 0.404143L17.6541 22.5729H11.592L7.02157 4.88257C6.74229 3.79171 6.50243 3.39414 5.658 2.93414C4.27143 2.18829 2.00429 1.48514 0 1.04814L0.138 0.391H9.89329C11.2059 0.396383 12.3201 1.35458 12.5219 2.65157L14.9369 15.4823L20.9234 0.404143H26.9429ZM70.9714 22.5663H65.6683L64.975 19.2641H57.6183L56.4223 22.5729H50.4029L59.0016 2.03057C59.409 1.04254 60.3741 0.399575 61.4429 0.404143H66.3419L70.9714 22.5663ZM59.2677 14.72L62.2873 6.394L64.0254 14.72H59.2677ZM30.3994 22.5729L35.1571 0.404143H29.4071L24.6626 22.5729H30.3994Z" fill="currentColor"/>
+      </svg>
+      <span class="footer-copyright">&copy; Copyright 2024 Visa Inc. All Rights Reserved</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>

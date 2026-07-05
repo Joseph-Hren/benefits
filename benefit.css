@@ -1,0 +1,1040 @@
+/* Benefit page (Base, Extension Lvl 1, Extension Lvl 2, and blank/new) styles. */
+
+#view-benefit-page {
+  padding-bottom: 96px;
+}
+
+#benefit-actions-top {
+  gap: 8px;
+}
+
+/* View mode (default) shows Edit; edit mode shows Save Draft + Submit instead. */
+
+.benefit-save-draft-btn,
+.benefit-submit-btn {
+  display: none;
+}
+
+.benefit-page--edit .benefit-edit-btn {
+  display: none;
+}
+
+.benefit-page--edit .benefit-save-draft-btn,
+.benefit-page--edit .benefit-submit-btn {
+  display: inline-flex;
+}
+
+/* Create Extension isn't available on a grandchild (Ext Lvl 2) -- there's
+   no level after it. */
+.benefit-page--no-extension #benefit-create-extension-top,
+.benefit-page--no-extension #benefit-create-extension-footer {
+  display: none;
+}
+
+.add-redemption-link-btn {
+  display: none;
+  margin-top: 24px;
+}
+
+/* Extra breathing room before the next section; padding (not margin) so it
+   can't collapse with .benefit-section's own margin-bottom. */
+#section-basics {
+  padding-bottom: 24px;
+}
+
+.benefit-page--edit .add-redemption-link-btn {
+  display: inline-flex;
+}
+
+/* "+ Add New Card Type & Budget" is now static HTML (always present, exactly
+   one instance) rather than rendered per-group -- same view/edit toggle
+   pattern as the redemption-link button above. */
+.add-new-card-value-btn {
+  display: none;
+}
+
+.benefit-page--edit .add-new-card-value-btn {
+  display: inline-flex;
+}
+
+.benefit-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 84px;
+}
+
+/* Sidebar */
+
+.benefit-sidebar {
+  width: 370px;
+  flex-shrink: 0;
+  position: sticky;
+  /* --sidebar-sticky-top is set in JS (updateErrorToast) to 24px plus the
+     toast's real height whenever it's visible, so the sticky toast never
+     sits on top of the sidebar's Status badge once both are stuck. */
+  top: var(--sidebar-sticky-top, 24px);
+}
+
+.sidebar-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-bordered-block {
+  margin-top: 16px;
+  border: 1px solid var(--border-component);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.sidebar-bordered-block .field-group-title {
+  margin-top: 16px;
+}
+
+.sidebar-bordered-block .related-benefits-list,
+.sidebar-bordered-block .related-benefits-children {
+  font-size: 13px;
+}
+
+.sidebar-bordered-block .related-benefits-list > li,
+.sidebar-bordered-block .related-benefits-children > li {
+  margin-bottom: 6px;
+}
+
+.sidebar-bordered-block .related-benefits-root {
+  font-weight: 400;
+  color: var(--text-link);
+}
+
+.sidebar-bordered-block .related-benefits-children {
+  font-weight: 400;
+  color: var(--text-link);
+}
+
+.sidebar-bordered-block .related-benefits-current {
+  font-weight: 500;
+  color: var(--text-inky);
+}
+
+.sidebar-rule {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 24px 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  color: var(--text-inky);
+  text-decoration: none;
+}
+
+.sidebar-nav-item img {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar-nav-item--sub {
+  margin-left: 12px;
+}
+
+.sidebar-nav-item--active {
+  border-left: 2px solid var(--visa-blue);
+  color: var(--visa-blue);
+  font-weight: 500;
+  background: var(--background-light);
+}
+
+/* Main content */
+
+.benefit-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.benefit-section {
+  margin-bottom: 48px;
+  scroll-margin-top: 24px;
+}
+
+.benefit-section-title {
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--visa-blue);
+  margin: 0 0 16px 0;
+}
+
+.benefit-section-title:not(:first-child) {
+  margin-top: 56px;
+}
+
+.benefit-subsection-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-inky);
+  margin: 24px 0 12px 0;
+}
+
+.attachments-documents-title,
+.language-documents-title {
+  margin-top: 40px;
+}
+
+.section-instruction {
+  font-size: 13px;
+  color: var(--text-inky);
+  margin: 0 0 16px 0;
+}
+
+.section-grey-wrapper {
+  background: var(--background-light);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+/* Reusable form field component */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field-label {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.form-field-label--error {
+  color: var(--red-error-border);
+}
+
+.field-error-text {
+  font-size: 12px;
+  color: var(--red-error-border);
+  margin: 0;
+}
+
+.form-field-box {
+  min-height: 38px;
+  border: 1px solid var(--border-component);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-inky);
+  background: var(--visa-white);
+}
+
+.form-field-box--disabled {
+  color: var(--text-subtle);
+  border-style: dashed;
+}
+
+.form-field--small {
+  width: 220px;
+}
+
+/* Edit-mode field indicators (chevron / calendar icon). The box markup is
+   identical in view and edit mode; these are hidden unless the page carries
+   the edit-mode class, so view-mode pages render unaffected. */
+
+.form-field-box {
+  position: relative;
+}
+
+.form-field--chevron .form-field-box::after,
+.form-field--calendar .form-field-box::after {
+  content: "";
+  display: none;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  pointer-events: none; /* let clicks fall through to the select/date input underneath */
+}
+
+/* Deliberately NOT padding .form-field-box itself here. A <select>/date
+   <input> inside is a flex child filling the container's content box, which
+   excludes container padding -- padding the container would shrink the
+   control's own clickable area away from the icon, leaving nothing under
+   the icon to receive a click (pointer-events:none on the icon has nowhere
+   to fall through to). Instead each control type pads its own box below,
+   so its hit area still spans the full field width, right under the icon;
+   only its rendered text/value is pushed clear of the icon. */
+
+.benefit-page--edit .form-field--chevron .multiselect-trigger {
+  padding-right: 34px;
+}
+
+.benefit-page--edit .form-field--chevron select.field-input {
+  padding-right: 26px;
+}
+
+.benefit-page--edit .form-field--calendar input[type="date"].field-input {
+  padding-right: 26px;
+}
+
+.form-field--chevron .form-field-box::after {
+  width: 14px;
+  height: 8px;
+  transform: translateY(-50%);
+  background: url('assets/chevron-field-down.svg') no-repeat center / contain;
+}
+
+.form-field--calendar .form-field-box::after {
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: url('assets/icon-calendar-blue.svg') no-repeat center / contain;
+}
+
+.benefit-page--edit .form-field--chevron .form-field-box::after,
+.benefit-page--edit .form-field--calendar .form-field-box::after {
+  display: block;
+}
+
+/* Real form controls rendered inside .form-field-box in edit mode. Borderless
+   and transparent so they blend into the existing box styling rather than
+   introducing a second nested border. */
+
+.field-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-inky);
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+select.field-input {
+  cursor: pointer;
+}
+
+textarea.field-input {
+  resize: vertical;
+  min-height: 40px;
+  line-height: 1.4;
+}
+
+input[type="date"].field-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  width: 34px;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Multi-select dropdown (Card Types, Country / Countries). Trigger box reuses
+   .form-field-box + .form-field--chevron; this is the panel that opens below it. */
+
+.multiselect-field {
+  position: relative;
+}
+
+.multiselect-trigger {
+  cursor: pointer;
+  user-select: none;
+}
+
+.multiselect-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  background: var(--visa-white);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: 0px 4px 20px 2px rgba(0, 0, 0, 0.25);
+  padding: 5px;
+}
+
+.multiselect-panel--open {
+  display: block;
+}
+
+.multiselect-options {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.multiselect-option-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.multiselect-option-row--selected {
+  background: var(--background-light);
+}
+
+.multiselect-checkbox {
+  flex-shrink: 0;
+}
+
+.multiselect-checkbox.styled-checkbox:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 10px;
+  height: 2px;
+  background: var(--visa-blue);
+  border-radius: 1px;
+}
+
+
+.basics-meta-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* Basics */
+
+.basics-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.basics-checkboxes {
+  display: flex;
+  gap: 24px;
+  padding-top: 4px;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-inky);
+  white-space: nowrap;
+}
+
+.styled-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  border: 2px solid var(--visa-blue);
+  border-radius: 2px;
+  background: var(--visa-white);
+  position: relative;
+  opacity: 1;
+}
+
+.styled-checkbox:checked {
+  background: var(--visa-blue);
+}
+
+.styled-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--visa-white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.basics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.form-field--span-2 {
+  grid-column: span 2;
+}
+
+.form-field--span-3 {
+  grid-column: span 3;
+}
+
+.form-field--new-row {
+  grid-column-start: 1;
+}
+
+/* Card Types & Budget */
+
+/* Each group is now its own independently-backgrounded section (previously
+   all groups shared one continuous grey .section-grey-wrapper); 48px of
+   plain white page background separates one group's card from the next. */
+.card-budget-group {
+  background: var(--background-light);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 48px;
+}
+
+.card-budget-group:last-child {
+  margin-bottom: 0;
+}
+
+.card-budget-total {
+  display: flex;
+  gap: 32px;
+  margin: 16px 0;
+}
+
+.card-budget-box {
+  background: var(--background-light);
+  border: 1px solid var(--border-component);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.card-budget-box-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-inky);
+  margin: 0 0 12px 0;
+}
+
+.card-budget-box .form-field-box {
+  background: var(--visa-white);
+}
+
+.card-budget-fields-row {
+  display: flex;
+  /* flex-start, not flex-end: an errored field's box grows taller (its
+     message is appended inside the box, see .form-field-box--error), and
+     bottom-alignment would push every OTHER field's box down to compensate,
+     un-aligning the whole row. Top-aligning keeps every label and box level
+     regardless of which fields have grown -- only their bottoms trail off
+     individually. */
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.card-budget-fields-row + .card-budget-fields-row {
+  margin-top: 24px;
+}
+
+.card-budget-fields-row .form-field {
+  flex: 1;
+  min-width: 140px;
+}
+
+/* Currency narrows to free up room for the row's delete-X (32px incl. its
+   own padding), instead of flexing to fill space like the other fields. */
+.card-budget-fields-row .form-field--currency-narrow {
+  flex: 0 0 90px;
+  min-width: 90px;
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tier-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-subtle);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-component);
+}
+
+.tier-table td {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-inky);
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.coverage-block {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-component);
+}
+
+.coverage-block:first-of-type {
+  margin-top: 24px;
+}
+
+.coverage-block-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-inky);
+  margin: 0 0 12px 0;
+}
+
+.redemption-cost-label {
+  font-size: 13px;
+  color: var(--text-inky);
+  margin: 16px 0 12px 0;
+}
+
+.redemption-cost-row {
+  display: flex;
+  /* flex-start for the same reason as .card-budget-fields-row above --
+     center would also un-align the row once one field's box grows taller
+     than its siblings to fit an error message. */
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.redemption-cost-row .form-field {
+  flex: 1;
+  min-width: 100px;
+}
+
+/* Coverage Type: fixed width instead of flex:1 stretching to fill the row
+   (it's now the only field in its row, since Currency was removed). */
+.redemption-cost-row .form-field--w400 {
+  flex: 0 0 400px;
+}
+
+.is-pooled-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-inky);
+  white-space: nowrap;
+}
+
+/* Edit-mode-only Card Types & Budget controls. These elements are only
+   present in the rendered markup when the page is in edit mode, so no
+   visibility toggling is needed here -- just their own styling. */
+
+.card-budget-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px 0;
+}
+
+.card-budget-box-header--cost {
+  margin-top: 12px;
+}
+
+.card-budget-box-header--qualification {
+  margin-top: 36px;
+}
+
+.btn--add {
+  background: var(--visa-blue);
+  border: 1px dashed var(--visa-blue);
+  color: var(--visa-white);
+}
+
+.btn--add:hover {
+  background: var(--visa-navy);
+}
+
+.btn--small {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.tier-table th.tier-delete-col,
+.tier-table td.tier-delete-col {
+  width: 20px;
+}
+
+.tier-delete-btn,
+.cost-delete-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  display: flex;
+}
+
+.tier-delete-btn img,
+.cost-delete-btn img {
+  width: 16px;
+  height: 16px;
+}
+
+.tier-delete-btn:hover,
+.cost-delete-btn:hover {
+  background: var(--red-background);
+}
+
+/* This button has no label above it, unlike its sibling fields, so the
+   row's flex-start alignment alone would leave it sitting level with the
+   LABELS, not the input boxes below them. 18px is the measured label
+   height + the .form-field gap to its box (both fixed, unaffected by any
+   field's error state), so this margin lands the button's own 38px box
+   exactly level with sibling boxes regardless of which of them have grown
+   to fit an error message. */
+.cost-delete-btn {
+  flex-shrink: 0;
+  height: 38px;
+  margin-top: 18px;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverage-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px 0;
+}
+
+.toggle-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 20px;
+  background: var(--border-dark);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toggle-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--visa-white);
+  transition: left 0.15s ease;
+}
+
+.toggle-switch:checked {
+  background: var(--visa-blue);
+}
+
+.toggle-switch:checked::after {
+  left: 20px;
+}
+
+.coverage-toggle-row .redemption-cost-label {
+  margin: 0;
+}
+
+/* Remove button sits inline as the last item in .redemption-cost-row;
+   margin-left:auto pushes it flush to the row's right edge regardless of
+   how the preceding fields wrap. .redemption-cost-row uses align-items:center
+   (correct for the single-line "Is Pooled" checkbox item also in that row),
+   which centers this button against the label+box combined height instead
+   of just the boxes -- align-self:flex-end overrides that for this one
+   item, and the explicit height matches .form-field-box (38px, border-box)
+   so the bottom-alignment lands exactly on the box edges. */
+.coverage-remove-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: flex-start;
+  /* Same reasoning as .cost-delete-btn above -- no label of its own, so it
+     needs the same 18px offset to land level with sibling input boxes
+     rather than sibling labels. */
+  margin-top: 18px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+/* Sits at the section level now, 24px below the bottom-most .card-budget-group
+   (which already carries its own 48px margin-bottom removed via :last-child,
+   so this margin is the only gap between the last grey card and the button). */
+.add-new-card-value-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+/* Attachments */
+
+.attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.attachment-tile {
+  /* Was a fixed 240px -- now hugs whatever the entered document name
+     actually needs (up to the 60-character limit on that field), so a
+     short name doesn't leave a mostly-empty box and a long one doesn't
+     get clipped. */
+  width: fit-content;
+  min-width: 180px;
+  border: 1px solid var(--border-component);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.attachment-tile--error {
+  border-color: var(--red-error-border);
+}
+
+.attachment-tile-header {
+  background: var(--visa-blue);
+  padding: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.attachment-tile-header img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}
+
+.attachment-tile-body {
+  padding: 16px;
+}
+
+.attachment-tile-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--visa-blue);
+  margin: 0 0 4px 0;
+}
+
+.attachment-tile-filename {
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.attachment-tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.attachment-tile-action {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--visa-blue);
+}
+
+.attachment-tile-action--delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.attachment-tile-upload-link {
+  display: block;
+  font-size: 12px;
+  /* +16px over the original 4px, per request -- naturally makes the empty
+     tile 16px taller too, since nothing else constrains its height. */
+  margin-top: 20px;
+}
+
+.attachment-tile-action-chevron {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid var(--visa-blue);
+  border-bottom: 1.5px solid var(--visa-blue);
+  transform: rotate(-45deg);
+}
+
+/* Additional Language Support */
+
+.language-tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.language-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px 0 12px 0;
+  font-size: 14px;
+  color: var(--text-subtle);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.language-tab--active {
+  color: var(--visa-blue);
+  border-bottom: 2px solid var(--visa-blue);
+  font-weight: 600;
+}
+
+.language-panel {
+  display: none;
+}
+
+.language-panel--active {
+  display: block;
+}
+
+/* Footer actions */
+
+.footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Add New Tier overlay. Base shade/card/fade + header/close/actions come
+   from the shared .overlay rules in common.css; this narrows the card and
+   lays out its fields. */
+
+.overlay--narrow {
+  width: 480px;
+}
+
+.new-tier-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 24px 0 32px 0;
+}
+
+.form-field-box--error {
+  border-color: var(--red-error-border);
+  /* The error message is appended inside this box (see markFieldErrorEl in
+     benefit.js), not below it -- stack it under the control, both still
+     inside the same border, and let min-height grow to fit rather than
+     forcing a fixed height that would clip it. */
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+/* Without this, the chevron/calendar icon (centered via top:50% against the
+   whole box) would drift down into the middle of the now-taller error box
+   instead of staying level with the control's own row. Pin it to the
+   control's row height instead of the box's total height. */
+.form-field--chevron .form-field-box--error::after,
+.form-field--calendar .form-field-box--error::after {
+  top: 19px;
+}
+
+.error-toast {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--red-background);
+  border-bottom: 1px solid var(--red-error-border);
+  padding: 12px 24px;
+  font-size: 14px;
+  color: var(--text-inky);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.error-toast--visible {
+  display: flex;
+}
+
+.error-toast-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.qualification-error-slot:empty {
+  display: none;
+}
+
+.qualification-error-slot {
+  margin: -8px 0 12px;
+}
+
+/* Upload document overlay -- three content states (select / uploading /
+   success) swapped inside #upload-doc-content via a JS-driven opacity
+   crossfade; this transition is the fade half of it, the other half is the
+   setTimeout-scheduled swap in benefit.js. */
+#upload-doc-content {
+  transition: opacity 0.1s ease;
+}
+
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  border: 1px dashed var(--visa-blue);
+  border-radius: 8px;
+  padding: 32px 24px;
+  margin: 24px 0;
+}
+
+.upload-dropzone-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.upload-dropzone-text {
+  font-size: 14px;
+  color: var(--text-inky);
+  margin: 0;
+}
+
+.upload-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 40px 24px;
+}
+
+.upload-status-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.upload-status-text {
+  font-size: 14px;
+  color: var(--text-inky);
+  margin: 0;
+}
