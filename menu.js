@@ -31,17 +31,35 @@ function seededShuffle(array, seed) {
   return result;
 }
 
-function getCurrentPageBenefitRows() {
-  const { currentPage } = PAGINATION_STATE;
-  const setIndex = (currentPage - 1) % BENEFIT_ROW_SETS.length;
+function getBenefitChunkRows(chunkNum) {
+  const setIndex = (chunkNum - 1) % BENEFIT_ROW_SETS.length;
   const baseSet = BENEFIT_ROW_SETS[setIndex];
-  /* Pages 1-3 keep their curated order; pages 4-9 each get their own fixed
-     shuffle (seeded by page number) so the same 30 benefits read as 9
-     distinct pages instead of 3 repeating blocks. */
-  const rows = currentPage <= 3 ? baseSet : seededShuffle(baseSet, currentPage);
+  /* Chunks 1-3 keep their curated order; chunks 4-9 each get their own fixed
+     shuffle (seeded by chunk number) so the same 30 benefits read as 9
+     distinct 10-row chunks instead of 3 repeating blocks. */
+  const rows = chunkNum <= 3 ? baseSet : seededShuffle(baseSet, chunkNum);
   /* applyBenefitOverride() swaps in a saved Approve/Reject/Add Comment edit
      for this benefitId, if one exists this session (shared.js). */
   return rows.map((overrides) => applyBenefitOverride({ ...PLACEHOLDER_BENEFIT, ...overrides }));
+}
+
+/* The illusion of 90 benefits is really 9 fixed 10-row chunks (see
+   getBenefitChunkRows). Flattening all 9 into one list lets the page slice
+   itself by whatever itemsPerPage is selected (10/25/50) instead of being
+   locked to one chunk == one page. */
+function getFullBenefitList() {
+  const chunkCount = PAGINATION_STATE.totalItems / 10;
+  const rows = [];
+  for (let chunk = 1; chunk <= chunkCount; chunk++) {
+    rows.push(...getBenefitChunkRows(chunk));
+  }
+  return rows;
+}
+
+function getCurrentPageBenefitRows() {
+  const { itemsPerPage, currentPage } = PAGINATION_STATE;
+  const start = (currentPage - 1) * itemsPerPage;
+  return getFullBenefitList().slice(start, start + itemsPerPage);
 }
 
 function renderBenefitRows() {
@@ -418,6 +436,12 @@ document.addEventListener("DOMContentLoaded", () => {
     initActionModalControls();
     document.getElementById("btn-new-benefit").addEventListener("click", () => {
       navigateToBenefitPage(buildBlankBenefit());
+    });
+    document.getElementById("items-per-page-select").addEventListener("change", (event) => {
+      PAGINATION_STATE.itemsPerPage = Number(event.target.value);
+      PAGINATION_STATE.currentPage = 1;
+      renderBenefitRows();
+      renderPagination();
     });
   }
 });
