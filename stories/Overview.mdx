@@ -1,0 +1,114 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview" />
+
+# VDBP Component Library
+
+This Storybook documents the components behind the **Visa Digital Benefits
+Platform (VDBP)** redesign prototype — the tool issuing banks use to
+configure Benefits, bundle them into Packages, and assign those Packages to
+BINs.
+
+Every story here calls the **real, production render function** from the
+app's own `benefit.js` / `shared.js` / `menu.js` — `renderFieldValue()`,
+`renderWizard()`, `renderMultiSelect()`, `switchOverlayTab()`, and so on.
+Nothing is reimplemented for Storybook. If a component looks different
+here than in the live app, that's a bug in the story, not a second
+source of truth to keep in sync.
+
+The one thing intentionally **excluded** is the Benefit/Package menu
+overlay itself (the modal shell, backdrop, and its two data tabs' full
+content) — its tab bar and action buttons are covered under
+**Components/Tabs** and **Components/Buttons**, but the overlay as a
+whole is a page-level composition, not a reusable component.
+
+## Tokens
+
+### Color
+
+VDBP's palette is a small, fixed set of fifteen brand/text/border/background
+colors plus five status pairs — already real CSS custom properties in
+`common.css`, not something built for this page. Every swatch below reads
+its color live via `var(--token-name)`, so if a value in `common.css` ever
+changes, this table updates with it automatically.
+
+export const brandTokens = [
+  { name: '--visa-white', hex: '#FFFFFF' },
+  { name: '--visa-blue', hex: '#112AA7' },
+  { name: '--visa-navy', hex: '#15195A' },
+  { name: '--visa-gold', hex: '#FCC015' },
+];
+
+export const textTokens = [
+  { name: '--text-inky', hex: '#060824' },
+  { name: '--text-subtle', hex: '#696969' },
+  { name: '--text-link', hex: '#112AA7' },
+];
+
+export const borderBgTokens = [
+  { name: '--border-light', hex: '#E5EBF0' },
+  { name: '--border-dark', hex: '#B9BACD' },
+  { name: '--border-component', hex: '#808080' },
+  { name: '--background-light', hex: '#F0F0F0' },
+  { name: '--background-button-hover', hex: '#E5EBF0' },
+];
+
+export const statusTokens = [
+  { name: '--grey-background', hex: '#E5E5E5' },
+  { name: '--grey-icon', hex: '#696969' },
+  { name: '--blue-background', hex: '#C7EDFF' },
+  { name: '--blue-icon', hex: '#005E8A' },
+  { name: '--amber-background', hex: '#FFEF99' },
+  { name: '--amber-icon', hex: '#875903' },
+  { name: '--red-background', hex: '#FFD6E9' },
+  { name: '--red-icon', hex: '#BE2D2D' },
+  { name: '--red-error-border', hex: '#9B0000' },
+  { name: '--green-background', hex: '#D6F2C4' },
+  { name: '--green-icon', hex: '#2F6F4E' },
+];
+
+export const Swatches = ({ tokens }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+    {tokens.map((t) => (
+      <div key={t.name} style={{ border: '1px solid #B9BACD', borderRadius: '8px', overflow: 'hidden' }}>
+        <div style={{ height: '48px', background: `var(${t.name})` }} />
+        <div style={{ padding: '8px 10px', fontFamily: 'monospace', fontSize: '11.5px', lineHeight: 1.5 }}>
+          <div>{t.name}</div>
+          <div style={{ color: '#696969' }}>{t.hex}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+**Brand**
+
+<Swatches tokens={brandTokens} />
+
+**Text**
+
+<Swatches tokens={textTokens} />
+
+**Border &amp; Background**
+
+<Swatches tokens={borderBgTokens} />
+
+**Status** (background + icon pairs, one pair per lifecycle state)
+
+<Swatches tokens={statusTokens} />
+
+## How to use this library
+
+```
+npm install
+npm run storybook
+```
+
+Every story reads the actual `data.js` / `shared.js` / `menu.js` /
+`benefit.js` / CSS files from the project root (symlinked into
+`.storybook/public/`, loaded globally via `.storybook/preview-body.html`
+and `preview-head.html`) — so editing those real files updates what you see
+here immediately on refresh. There's nothing to rebuild or regenerate.
+
+Browse components in the sidebar under **Components** — each one links
+back to where it lives in the real app in its own story-level comments.
