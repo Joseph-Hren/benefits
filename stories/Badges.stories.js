@@ -3,7 +3,7 @@
 // icons, real badge classes. No invented content.
 function badgeHtml(statusKey) {
   const s = STATUS_CONFIG[statusKey];
-  return `<span class="badge ${s.badgeClass}"><img class="badge-icon" src="/${s.icon}" alt="" /><span class="badge-label">${s.label}</span></span>`;
+  return `<span class="badge ${s.badgeClass}"><img class="badge-icon" src="${s.icon}" alt="" /><span class="badge-label">${s.label}</span></span>`;
 }
 
 export default {

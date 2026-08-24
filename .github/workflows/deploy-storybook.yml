@@ -1,4 +1,4 @@
-name: Deploy Storybook to GitHub Pages
+name: Deploy site (prototype + Storybook) to GitHub Pages
 
 on:
   push:
@@ -27,10 +27,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build-storybook
+
+      # GitHub Pages serves this whole repo from one site (one deployment
+      # slot), so the prototype and Storybook have to be combined into a
+      # single artifact: the prototype at the root, Storybook nested under
+      # /storybook/, rather than Storybook's build replacing the prototype.
+      - name: Assemble combined site
+        run: |
+          mkdir -p _site
+          cp index.html benefit.html _site/
+          cp common.css benefit.css menu.css _site/
+          cp data.js shared.js menu.js benefit.js _site/
+          cp -r assets diagrams artifact _site/
+          mkdir -p _site/storybook
+          cp -r storybook-static/. _site/storybook/
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: storybook-static
+          path: _site
 
   deploy:
     needs: build
