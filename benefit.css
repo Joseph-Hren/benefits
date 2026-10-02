@@ -204,76 +204,12 @@
   padding: 24px;
 }
 
-/* Reusable form field component */
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.form-field-label {
-  font-size: 12px;
-  color: var(--text-subtle);
-}
-
-.form-field-label--error {
-  color: var(--red-error-border);
-}
-
-.field-error-text {
-  font-size: 12px;
-  color: var(--red-error-border);
-  margin: 0;
-}
-
-.form-field-box {
-  min-height: 38px;
-  border: 1px solid var(--border-component);
-  border-radius: 6px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  font-size: 14px;
-  color: var(--text-inky);
-  background: var(--visa-white);
-}
-
-.form-field-box--disabled {
-  color: var(--text-subtle);
-  border-style: dashed;
-}
-
-.form-field--small {
-  width: 220px;
-}
-
-/* Edit-mode field indicators (chevron / calendar icon). The box markup is
-   identical in view and edit mode; these are hidden unless the page carries
-   the edit-mode class, so view-mode pages render unaffected. */
-
-.form-field-box {
-  position: relative;
-}
-
-.form-field--chevron .form-field-box::after,
-.form-field--calendar .form-field-box::after {
-  content: "";
-  display: none;
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  pointer-events: none; /* let clicks fall through to the select/date input underneath */
-}
-
-/* Deliberately NOT padding .form-field-box itself here. A <select>/date
-   <input> inside is a flex child filling the container's content box, which
-   excludes container padding -- padding the container would shrink the
-   control's own clickable area away from the icon, leaving nothing under
-   the icon to receive a click (pointer-events:none on the icon has nowhere
-   to fall through to). Instead each control type pads its own box below,
-   so its hit area still spans the full field width, right under the icon;
-   only its rendered text/value is pushed clear of the icon. */
+/* Reusable form field component, multiselect dropdown, and styled checkbox
+   base visuals now live in common.css -- both this page and the menu's
+   Benefit Search modal use them. What stays here is benefit-page-specific:
+   the edit-mode toggle that shows/hides the chevron/calendar indicator, and
+   the padding it requires once shown (the Search modal has no view/edit
+   toggle, so it shows its indicators unconditionally -- see menu.css). */
 
 .benefit-page--edit .form-field--chevron .multiselect-trigger {
   padding-right: 34px;
@@ -287,125 +223,10 @@
   padding-right: 26px;
 }
 
-.form-field--chevron .form-field-box::after {
-  width: 14px;
-  height: 8px;
-  transform: translateY(-50%);
-  background: url('assets/chevron-field-down.svg') no-repeat center / contain;
-}
-
-.form-field--calendar .form-field-box::after {
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  background: url('assets/icon-calendar-blue.svg') no-repeat center / contain;
-}
-
 .benefit-page--edit .form-field--chevron .form-field-box::after,
 .benefit-page--edit .form-field--calendar .form-field-box::after {
   display: block;
 }
-
-/* Real form controls rendered inside .form-field-box in edit mode. Borderless
-   and transparent so they blend into the existing box styling rather than
-   introducing a second nested border. */
-
-.field-input {
-  appearance: none;
-  -webkit-appearance: none;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 14px;
-  color: var(--text-inky);
-  width: 100%;
-  padding: 0;
-  margin: 0;
-}
-
-select.field-input {
-  cursor: pointer;
-}
-
-textarea.field-input {
-  resize: vertical;
-  min-height: 40px;
-  line-height: 1.4;
-}
-
-input[type="date"].field-input::-webkit-calendar-picker-indicator {
-  opacity: 0;
-  position: absolute;
-  right: 0;
-  width: 34px;
-  height: 100%;
-  cursor: pointer;
-}
-
-/* Multi-select dropdown (Card Types, Country / Countries). Trigger box reuses
-   .form-field-box + .form-field--chevron; this is the panel that opens below it. */
-
-.multiselect-field {
-  position: relative;
-}
-
-.multiselect-trigger {
-  cursor: pointer;
-  user-select: none;
-}
-
-.multiselect-panel {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 15;
-  background: var(--visa-white);
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  box-shadow: 0px 4px 20px 2px rgba(0, 0, 0, 0.25);
-  padding: 5px;
-}
-
-.multiselect-panel--open {
-  display: block;
-}
-
-.multiselect-options {
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.multiselect-option-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 11px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.multiselect-option-row--selected {
-  background: var(--background-light);
-}
-
-.multiselect-checkbox {
-  flex-shrink: 0;
-}
-
-.multiselect-checkbox.styled-checkbox:indeterminate::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 7px;
-  width: 10px;
-  height: 2px;
-  background: var(--visa-blue);
-  border-radius: 1px;
-}
-
 
 .basics-meta-row {
   display: flex;
@@ -438,35 +259,8 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator {
   white-space: nowrap;
 }
 
-.styled-checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin: 0;
-  border: 2px solid var(--visa-blue);
-  border-radius: 2px;
-  background: var(--visa-white);
-  position: relative;
-  opacity: 1;
-}
-
-.styled-checkbox:checked {
-  background: var(--visa-blue);
-}
-
-.styled-checkbox:checked::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: -1px;
-  width: 5px;
-  height: 9px;
-  border: solid var(--visa-white);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
+/* .styled-checkbox base visuals moved to common.css (shared with the
+   Benefit Search modal's multiselect). */
 
 .basics-grid {
   display: grid;

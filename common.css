@@ -60,6 +60,17 @@
   box-sizing: border-box;
 }
 
+/* The `hidden` attribute is meant to always mean "not displayed," but any
+   component rule that sets its own `display` (flex, inline-flex, grid...)
+   silently wins over the browser's built-in `[hidden] { display: none }`
+   rule -- author styles beat UA styles regardless of selector specificity.
+   One global override here, instead of a one-off `.foo[hidden]` rule per
+   component (missed once already: #empty-state showing behind the real
+   results on page load), makes `hidden` reliable everywhere in this app. */
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -483,4 +494,211 @@ button, select {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 52px;
+}
+
+/* Reusable form field component, multi-select dropdown, and styled checkbox
+   -- shared by the benefit page (benefit.css adds its own view/edit-mode
+   toggle on top of this) and the menu's Benefit Search modal (menu.css adds
+   its own always-on indicator display, since that modal has no view/edit
+   toggle). */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field-label {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.form-field-label--error {
+  color: var(--red-error-border);
+}
+
+.field-error-text {
+  font-size: 12px;
+  color: var(--red-error-border);
+  margin: 0;
+}
+
+.form-field-box {
+  position: relative;
+  min-height: 38px;
+  border: 1px solid var(--border-component);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-inky);
+  background: var(--visa-white);
+}
+
+.form-field-box--disabled {
+  color: var(--text-subtle);
+  border-style: dashed;
+}
+
+.form-field--small {
+  width: 220px;
+}
+
+/* Chevron / calendar indicator. Hidden by default; each page turns it on
+   for whichever fields should show one (see benefit.css / menu.css). */
+.form-field--chevron .form-field-box::after,
+.form-field--calendar .form-field-box::after {
+  content: "";
+  display: none;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  pointer-events: none; /* let clicks fall through to the select/date input underneath */
+}
+
+.form-field--chevron .form-field-box::after {
+  width: 14px;
+  height: 8px;
+  transform: translateY(-50%);
+  background: url('assets/chevron-field-down.svg') no-repeat center / contain;
+}
+
+.form-field--calendar .form-field-box::after {
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: url('assets/icon-calendar-blue.svg') no-repeat center / contain;
+}
+
+/* Real form controls rendered inside .form-field-box. Borderless and
+   transparent so they blend into the existing box styling rather than
+   introducing a second nested border. */
+
+.field-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-inky);
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+select.field-input {
+  cursor: pointer;
+}
+
+textarea.field-input {
+  resize: vertical;
+  min-height: 40px;
+  line-height: 1.4;
+}
+
+input[type="date"].field-input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  width: 34px;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Multi-select dropdown (Card Types, Country / Countries on the benefit
+   page; Card Types on the Benefit Search modal). Trigger box reuses
+   .form-field-box + .form-field--chevron; this is the panel that opens
+   below it. */
+
+.multiselect-field {
+  position: relative;
+}
+
+.multiselect-trigger {
+  cursor: pointer;
+  user-select: none;
+}
+
+.multiselect-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  background: var(--visa-white);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  box-shadow: 0px 4px 20px 2px rgba(0, 0, 0, 0.25);
+  padding: 5px;
+}
+
+.multiselect-panel--open {
+  display: block;
+}
+
+.multiselect-options {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.multiselect-option-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.multiselect-option-row--selected {
+  background: var(--background-light);
+}
+
+.multiselect-checkbox {
+  flex-shrink: 0;
+}
+
+.multiselect-checkbox.styled-checkbox:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 10px;
+  height: 2px;
+  background: var(--visa-blue);
+  border-radius: 1px;
+}
+
+.styled-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  border: 2px solid var(--visa-blue);
+  border-radius: 2px;
+  background: var(--visa-white);
+  position: relative;
+  opacity: 1;
+}
+
+.styled-checkbox:checked {
+  background: var(--visa-blue);
+}
+
+.styled-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--visa-white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }

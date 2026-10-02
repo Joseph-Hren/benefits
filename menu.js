@@ -2,67 +2,112 @@
    styling. Depends on shared.js being loaded first (renderWizard,
    resolveRelatedBenefits, navigateToBenefitPage). */
 
-/* Pages 1/4/7 share Set A, 2/5/8 share Set B, 3/6/9 share Set C -- 30 real
-   benefits standing in for the illusion of 90. Each set only carries the
-   fields the menu table shows; spreading over PLACEHOLDER_BENEFIT here
-   (not in data.js) fills in everything else so a row click still opens a
-   working overlay, even though its deeper content isn't unique yet
-   (Session 6). */
-
-/* Deterministic PRNG (mulberry32) so a shuffle keyed on page number always
-   reproduces the same order -- pages 4-9 need to look shuffled but stable,
-   not different every time the user revisits the same page. */
-function mulberry32(seed) {
-  return function random() {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function seededShuffle(array, seed) {
-  const random = mulberry32(seed);
-  const result = array.slice();
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
+/* BENEFIT_ROW_SETS (data.js) holds 9 genuinely distinct 10-row sets, one
+   per page -- 90 real, unique benefits, no reuse or shuffling needed.
+   Each set only carries the fields the menu table shows; spreading over
+   PLACEHOLDER_BENEFIT here (not in data.js) fills in everything else so a
+   row click still opens a working overlay. */
 function getBenefitChunkRows(chunkNum) {
-  const setIndex = (chunkNum - 1) % BENEFIT_ROW_SETS.length;
-  const baseSet = BENEFIT_ROW_SETS[setIndex];
-  /* Chunks 1-3 keep their curated order; chunks 4-9 each get their own fixed
-     shuffle (seeded by chunk number) so the same 30 benefits read as 9
-     distinct 10-row chunks instead of 3 repeating blocks. */
-  const rows = chunkNum <= 3 ? baseSet : seededShuffle(baseSet, chunkNum);
+  const baseSet = BENEFIT_ROW_SETS[chunkNum - 1];
   /* applyBenefitOverride() swaps in a saved Approve/Reject/Add Comment edit
      for this benefitId, if one exists this session (shared.js). */
-  return rows.map((overrides) => applyBenefitOverride({ ...PLACEHOLDER_BENEFIT, ...overrides }));
+  return baseSet.map((overrides) => applyBenefitOverride({ ...PLACEHOLDER_BENEFIT, ...overrides }));
 }
 
-/* The illusion of 90 benefits is really 9 fixed 10-row chunks (see
+/* The full 90-benefit universe is really 9 fixed 10-row chunks (see
    getBenefitChunkRows). Flattening all 9 into one list lets the page slice
    itself by whatever itemsPerPage is selected (10/25/50) instead of being
-   locked to one chunk == one page. */
-function getFullBenefitList() {
-  const chunkCount = PAGINATION_STATE.totalItems / 10;
+   locked to one chunk == one page. Kept separate from PAGINATION_STATE.
+   totalItems, which now reflects whatever's actually being displayed (90,
+   or fewer once a search filters it). */
+function getAllBenefitRows() {
   const rows = [];
-  for (let chunk = 1; chunk <= chunkCount; chunk++) {
+  for (let chunk = 1; chunk <= BENEFIT_ROW_SETS.length; chunk++) {
     rows.push(...getBenefitChunkRows(chunk));
   }
   return rows;
 }
 
+/* Runtime-only search state (same category as PAGINATION_STATE -- UI state,
+   not benefit data, so it lives here rather than in data.js). criteria is
+   null until a search has actually been submitted; Clear Search resets both
+   fields, per the user's call that clearing should be a genuinely fresh
+   search next time, not a re-opened one. */
+const SEARCH_STATE = {
+  active: false,
+  criteria: null
+};
+
+function parseIsoDate(yyyymmdd) {
+  const [yyyy, mm, dd] = yyyymmdd.split("-").map(Number);
+  return new Date(yyyy, mm - 1, dd);
+}
+
+/* Every filled-in field is ANDed together. Internal Name and Display Name
+   both search the same benefitName (the data model mirrors the two -- see
+   shared.js deriveFullBenefitPage), so filling in both with different text
+   will correctly find nothing, same as any other two-condition AND would. */
+function benefitMatchesSearch(benefit, criteria) {
+  const name = benefit.benefitName.toLowerCase();
+  if (criteria.internalName && !name.includes(criteria.internalName.toLowerCase())) return false;
+  if (criteria.displayName && !name.includes(criteria.displayName.toLowerCase())) return false;
+  if (criteria.benefitId && !benefit.benefitId.includes(criteria.benefitId)) return false;
+  if (criteria.cardTypes.length && !criteria.cardTypes.some((c) => benefit.cardTypes.includes(c))) return false;
+  if (criteria.startDate && parseIsoDate(criteria.startDate).getTime() !== parseUsDate(benefit.effectiveStart).getTime()) return false;
+  if (criteria.endDate && parseIsoDate(criteria.endDate).getTime() !== parseUsDate(benefit.effectiveEnd).getTime()) return false;
+  if (criteria.hierarchyLevel !== "All" && benefit.hierarchyLevel !== criteria.hierarchyLevel) return false;
+  if (criteria.status !== "All" && benefit.status !== criteria.status) return false;
+  return true;
+}
+
+function getFullBenefitList() {
+  const rows = getAllBenefitRows();
+  if (!SEARCH_STATE.active || !SEARCH_STATE.criteria) return rows;
+  return rows.filter((benefit) => benefitMatchesSearch(benefit, SEARCH_STATE.criteria));
+}
+
+/* Per-column comparators. Effective Start/End compare as real dates (not
+   strings -- MM/DD/YYYY text would sort lexically wrong), Hierarchy Level
+   and Status compare by their meaningful rank order (data.js), everything
+   else compares alphabetically/numerically. Card Types sorts by its first
+   listed card, since the column itself is a joined list. */
+function compareBenefitsBy(column, a, b) {
+  switch (column) {
+    case "benefitId":
+      return Number(a.benefitId) - Number(b.benefitId);
+    case "effectiveStart":
+    case "effectiveEnd":
+      return parseUsDate(a[column]) - parseUsDate(b[column]);
+    case "hierarchyLevel":
+      return HIERARCHY_SORT_ORDER.indexOf(a.hierarchyLevel) - HIERARCHY_SORT_ORDER.indexOf(b.hierarchyLevel);
+    case "status":
+      return STATUS_SORT_ORDER.indexOf(a.status) - STATUS_SORT_ORDER.indexOf(b.status);
+    case "cardTypes":
+      return a.cardTypes[0].localeCompare(b.cardTypes[0]);
+    default:
+      return String(a[column]).localeCompare(String(b[column]));
+  }
+}
+
 function getCurrentPageBenefitRows() {
-  const { itemsPerPage, currentPage } = PAGINATION_STATE;
+  const { itemsPerPage, currentPage, sortColumn, sortDirection } = PAGINATION_STATE;
+  const rows = getFullBenefitList();
+  if (sortColumn) {
+    const directionMultiplier = sortDirection === "desc" ? -1 : 1;
+    rows.sort((a, b) => directionMultiplier * compareBenefitsBy(sortColumn, a, b));
+  }
   const start = (currentPage - 1) * itemsPerPage;
-  return getFullBenefitList().slice(start, start + itemsPerPage);
+  return rows.slice(start, start + itemsPerPage);
 }
 
 function renderBenefitRows() {
+  PAGINATION_STATE.totalItems = getFullBenefitList().length;
+
+  const isEmpty = PAGINATION_STATE.totalItems === 0;
+  document.getElementById("empty-state").hidden = !isEmpty;
+  document.getElementById("results-view").hidden = isEmpty;
+  if (isEmpty) return;
+
   const tbody = document.getElementById("benefits-table-body");
   tbody.innerHTML = "";
 
@@ -152,6 +197,48 @@ function goToPage(pageNum) {
   PAGINATION_STATE.currentPage = pageNum;
   renderBenefitRows();
   renderPagination();
+}
+
+/* Clicking a header sorts that column ascending; clicking the same column
+   again reverses it; clicking a different column starts that one over at
+   ascending. Any sort change jumps back to page 1, since which rows count
+   as "first" changes. */
+function sortByColumn(column) {
+  if (PAGINATION_STATE.sortColumn === column) {
+    PAGINATION_STATE.sortDirection = PAGINATION_STATE.sortDirection === "asc" ? "desc" : "asc";
+  } else {
+    PAGINATION_STATE.sortColumn = column;
+    PAGINATION_STATE.sortDirection = "asc";
+  }
+  PAGINATION_STATE.currentPage = 1;
+  renderBenefitRows();
+  renderPagination();
+  updateSortCarets();
+}
+
+/* Every header's caret defaults to the down chevron; the active column's
+   caret flips to match its direction (up = ascending, down = descending)
+   and gets the highlighted styling from menu.css. */
+function updateSortCarets() {
+  document.querySelectorAll(".sortable-th").forEach((th) => {
+    const caret = th.querySelector(".sort-caret");
+    const isActive = th.dataset.sortKey === PAGINATION_STATE.sortColumn;
+    caret.src = isActive && PAGINATION_STATE.sortDirection === "asc"
+      ? "assets/chevron-field-up.svg"
+      : "assets/chevron-field-down.svg";
+    caret.classList.toggle("sort-caret--active", isActive);
+  });
+}
+
+function initSortableHeaders() {
+  document.querySelectorAll(".sortable-th").forEach((th) => {
+    th.addEventListener("click", (event) => {
+      /* The Status header also contains the info-icon tooltip trigger --
+         clicking that should only reveal the tooltip, not trigger a sort. */
+      if (event.target.closest(".status-info-wrapper")) return;
+      sortByColumn(th.dataset.sortKey);
+    });
+  });
 }
 
 function renderVersions(versions) {
@@ -428,12 +515,167 @@ function initActionModalControls() {
   document.getElementById("action-modal-submit").addEventListener("click", submitActionModal);
 }
 
+/* Benefit Search modal (Task 3). Fills the two static dropdowns once at
+   init (Hierarchy Level / Approval Status option lists never change), and
+   reuses shared.js's STATUS_SORT_ORDER/HIERARCHY_SORT_ORDER so the dropdown
+   order matches the same lifecycle order the user chose for column sort. */
+function populateSearchDropdowns() {
+  document.getElementById("search-hierarchy-level").innerHTML =
+    `<option value="All">All</option>` +
+    HIERARCHY_SORT_ORDER.map((level) => `<option value="${level}">${level}</option>`).join("");
+
+  document.getElementById("search-status").innerHTML =
+    `<option value="All">All</option>` +
+    STATUS_SORT_ORDER.map((key) => `<option value="${key}">${STATUS_CONFIG[key].label}</option>`).join("");
+}
+
+/* Card Types multiselect draft state -- independent of currentBenefit
+   (benefit.js's version), since this is a search filter, not a benefit
+   field being edited. Rebuilt fresh from SEARCH_STATE.criteria (or blank)
+   every time the modal opens. */
+let searchCardTypeSelection = [];
+
+function renderSearchCardTypesOptions() {
+  const allSelected = searchCardTypeSelection.length === CARD_TYPE_OPTIONS.length;
+  const optionsHtml = CARD_TYPE_OPTIONS.map((opt) => {
+    const isSelected = searchCardTypeSelection.includes(opt);
+    return `
+      <div class="multiselect-option-row${isSelected ? " multiselect-option-row--selected" : ""}" data-option-value="${opt}">
+        <input class="styled-checkbox multiselect-checkbox" type="checkbox" ${isSelected ? "checked" : ""} tabindex="-1" />
+        <span>${opt}</span>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("search-card-types-options").innerHTML = `
+    <div class="multiselect-option-row multiselect-select-all" data-select-all="true">
+      <input class="styled-checkbox multiselect-checkbox" type="checkbox" ${allSelected ? "checked" : ""} data-indeterminate="${!allSelected && searchCardTypeSelection.length > 0}" tabindex="-1" />
+      <span>Select All</span>
+    </div>
+    ${optionsHtml}
+  `;
+  document.querySelectorAll('#search-card-types-options [data-indeterminate="true"]').forEach((cb) => { cb.indeterminate = true; });
+
+  document.getElementById("search-card-types-trigger").textContent =
+    searchCardTypeSelection.length === 0 ? "All" : searchCardTypeSelection.join(", ");
+}
+
+function openSearchModal() {
+  const criteria = SEARCH_STATE.criteria;
+  document.getElementById("search-internal-name").value = criteria ? criteria.internalName : "";
+  document.getElementById("search-display-name").value = criteria ? criteria.displayName : "";
+  document.getElementById("search-benefit-id").value = criteria ? criteria.benefitId : "";
+  document.getElementById("search-start-date").value = criteria ? criteria.startDate : "";
+  document.getElementById("search-end-date").value = criteria ? criteria.endDate : "";
+  document.getElementById("search-hierarchy-level").value = criteria ? criteria.hierarchyLevel : "All";
+  document.getElementById("search-status").value = criteria ? criteria.status : "All";
+
+  searchCardTypeSelection = criteria ? criteria.cardTypes.slice() : [];
+  document.getElementById("search-card-types-panel").classList.remove("multiselect-panel--open");
+  renderSearchCardTypesOptions();
+
+  showOverlayEl(document.getElementById("search-shade"), document.getElementById("search-modal"));
+}
+
+function closeSearchModal() {
+  hideOverlayEl(document.getElementById("search-shade"), document.getElementById("search-modal"));
+}
+
+/* Swaps Search/Clear search between primary and secondary, per the user's
+   spec, including the search icon recolor (search-secondary.svg has the
+   glass outline already recolored to --visa-blue so it reads on the
+   now-white secondary button). */
+function updateSearchButtonState() {
+  const searchBtn = document.getElementById("btn-search");
+  searchBtn.classList.toggle("btn--primary", !SEARCH_STATE.active);
+  searchBtn.classList.toggle("btn--secondary", SEARCH_STATE.active);
+  document.getElementById("btn-search-icon").src = SEARCH_STATE.active ? "assets/search-secondary.svg" : "assets/icon-search.svg";
+  document.getElementById("btn-clear-search").hidden = !SEARCH_STATE.active;
+}
+
+function submitSearch() {
+  SEARCH_STATE.active = true;
+  SEARCH_STATE.criteria = {
+    internalName: document.getElementById("search-internal-name").value.trim(),
+    displayName: document.getElementById("search-display-name").value.trim(),
+    benefitId: document.getElementById("search-benefit-id").value.trim(),
+    cardTypes: searchCardTypeSelection.slice(),
+    startDate: document.getElementById("search-start-date").value,
+    endDate: document.getElementById("search-end-date").value,
+    hierarchyLevel: document.getElementById("search-hierarchy-level").value,
+    status: document.getElementById("search-status").value
+  };
+  PAGINATION_STATE.currentPage = 1;
+
+  closeSearchModal();
+  updateSearchButtonState();
+  renderBenefitRows();
+  renderPagination();
+}
+
+/* Clearing always returns to the full 90-benefit default view and discards
+   the criteria entirely (not just hides it) -- the next Search opens blank,
+   per the user's call. Sort is deliberately left untouched. */
+function clearSearch() {
+  SEARCH_STATE.active = false;
+  SEARCH_STATE.criteria = null;
+  PAGINATION_STATE.currentPage = 1;
+
+  updateSearchButtonState();
+  renderBenefitRows();
+  renderPagination();
+}
+
+function initSearchModalControls() {
+  populateSearchDropdowns();
+
+  document.getElementById("btn-search").addEventListener("click", openSearchModal);
+  document.getElementById("search-modal-cancel").addEventListener("click", closeSearchModal);
+  document.getElementById("search-modal-close-x").addEventListener("click", closeSearchModal);
+  document.getElementById("search-shade").addEventListener("click", closeSearchModal);
+  document.getElementById("search-modal-submit").addEventListener("click", submitSearch);
+  document.getElementById("btn-clear-search").addEventListener("click", clearSearch);
+  document.getElementById("empty-state-clear-search").addEventListener("click", clearSearch);
+
+  document.getElementById("search-card-types-field").addEventListener("click", (event) => {
+    const trigger = event.target.closest(".multiselect-trigger");
+    if (trigger) {
+      document.getElementById("search-card-types-panel").classList.toggle("multiselect-panel--open");
+      return;
+    }
+
+    const selectAllRow = event.target.closest(".multiselect-select-all");
+    if (selectAllRow) {
+      searchCardTypeSelection = searchCardTypeSelection.length === CARD_TYPE_OPTIONS.length ? [] : CARD_TYPE_OPTIONS.slice();
+      renderSearchCardTypesOptions();
+      return;
+    }
+
+    const optionRow = event.target.closest(".multiselect-option-row");
+    if (optionRow) {
+      const value = optionRow.dataset.optionValue;
+      const index = searchCardTypeSelection.indexOf(value);
+      if (index >= 0) searchCardTypeSelection.splice(index, 1); else searchCardTypeSelection.push(value);
+      renderSearchCardTypesOptions();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#search-card-types-field")) {
+      document.getElementById("search-card-types-panel").classList.remove("multiselect-panel--open");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("view-menu")) {
     renderBenefitRows();
     renderPagination();
+    initSortableHeaders();
+    updateSortCarets();
     initOverlayControls();
     initActionModalControls();
+    initSearchModalControls();
     document.getElementById("btn-new-benefit").addEventListener("click", () => {
       navigateToBenefitPage(buildBlankBenefit());
     });

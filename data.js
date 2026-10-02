@@ -295,10 +295,15 @@ const BENEFIT_PACKAGE_POOL = [
   "Bradesco Digital Essentials Package", "Bradesco Regional LatAm Package"
 ];
 
-/* Three genuinely distinct sets of 10 menu rows, reused across pages
-   1/4/7, 2/5/8, and 3/6/9 (see menu.js) to create the appearance of 90
-   unique benefits from 30 real ones. Each row now carries its own full
-   overlay data (versions, history, packages, and either a real
+/* Nine genuinely distinct sets of 10 menu rows -- one per page (see
+   BENEFIT_ROW_SETS below and menu.js) -- for 90 real, unique benefits.
+   Sets A2/A3, B2/B3, and C2/C3 are each a distinct sibling product of
+   their _1 counterpart (own name, own 7-digit ID, own dates/status/
+   history), not a reuse of the same row: e.g. "Caribbean Airport Lounge
+   Access" (A2) and "Regional Airport Lounge Access" (A3) are independent
+   products alongside "LatAm Airport Lounge Access" (A1), sharing only
+   card types, benefit type, and hierarchy shape. Each row carries its own
+   full overlay data (versions, history, packages, and either a real
    relatedBenefits tree for a Base with descendants, or parent/base linkage
    for an Ext Lvl 1 / Ext Lvl 2 row) -- spreading over PLACEHOLDER_BENEFIT
    in menu.js only backfills the handful of full-page-only fields (Card
@@ -310,7 +315,7 @@ const BENEFIT_PACKAGE_POOL = [
    approval; most history lines carry none. Unsaved Draft is deliberately
    never used here: it's destroyed on navigation in this app, so it could
    never actually appear in a menu. */
-const BENEFIT_SET_A = [
+const BENEFIT_SET_A1 = [
   { benefitName: "LatAm Airport Lounge Access: Base", benefitType: "Airport Lounge Access", benefitId: "8099791", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "01/01/2024", effectiveEnd: "12/31/2027", hierarchyLevel: "Base", status: "published", isCore: true },
   {
     benefitName: "Global Travel Insurance", benefitType: "Travel Insurance", benefitId: "7558745", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "03/15/2023", effectiveEnd: "03/14/2027", hierarchyLevel: "Base", status: "published", isCore: true,
@@ -496,7 +501,404 @@ const BENEFIT_SET_A = [
   }
 ];
 
-const BENEFIT_SET_B = [
+const BENEFIT_SET_A2 = [
+  {
+    benefitName: "Caribbean Airport Lounge Access: Base", benefitType: "Airport Lounge Access", benefitId: "5100001", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [
+      { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders, Mexico: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2030", current: true }],
+    history: [
+      { date: "06/03/2026", text: "Created by Fernanda Lima" },
+      { date: "06/12/2026", text: "Saved as draft by Fernanda Lima" },
+      { date: "06/26/2026", text: "Submitted for approval by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1046, 1047, 1048", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,760.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Worldwide Travel Insurance", benefitType: "Travel Insurance", benefitId: "5100002", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "11/01/2026", effectiveEnd: "10/31/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [
+      { name: "Worldwide Travel Insurance – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "Worldwide Travel Insurance – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "11/01/2026", end: "10/31/2030", current: true }],
+    history: [
+      { date: "06/05/2026", text: "Created by Carolina Silva" },
+      { date: "06/16/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/29/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "725, 656, 255", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "2,070.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "725, 656, 255", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "2,070.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "725, 656, 255", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "2,070.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "725, 656, 255", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "2,070.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Rental Car Damage Waiver", benefitType: "Rental Car Insurance", benefitId: "5100003", cardTypes: ["Visa Signature", "Visa Signature Preferred", "Visa Infinite", "Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "06/08/2026", text: "Created by Marcos Andrade" },
+      { date: "06/18/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/27/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" },
+      { cardType: "Visa Business", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "327, 989", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "1,092.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Express Hotel Check-In", benefitType: "Hotel Check-In Priority", benefitId: "5100004", cardTypes: ["Visa Signature Preferred", "Visa Infinite", "Visa Business Platinum"], effectiveStart: "12/01/2026", effectiveEnd: "11/30/2028", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "12/01/2026", end: "11/30/2028", current: true }],
+    history: [
+      { date: "06/14/2026", text: "Created by Fernanda Lima" },
+      { date: "06/22/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "1016", coverage: "Hotel Check-In Priority Tier 1", cost: "345.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1016", coverage: "Hotel Check-In Priority Tier 1", cost: "345.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "1016", coverage: "Hotel Check-In Priority Tier 1", cost: "345.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Personal Concierge Service", benefitType: "Concierge Services", benefitId: "5100005", cardTypes: ["Visa Signature Preferred", "Visa Infinite", "Visa Business Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2029", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2029", current: true }],
+    history: [
+      { date: "06/06/2026", text: "Created by Carolina Silva" },
+      { date: "06/16/2026", text: "Submitted for approval by Carolina Silva" },
+      { date: "06/25/2026", text: "Rejected by Marcos Andrade", comment: { label: "06/25/2026 Marcos Andrade:", text: "Rejected. The proposed 24/7 availability model needs a staffing plan and cost breakdown before this can move forward." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "695, 1033", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,380.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "695, 1033", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,380.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "695, 1033", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,380.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Purchase Protection Plan", benefitType: "Extended Warranty", benefitId: "5100006", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "02/01/2027", effectiveEnd: "01/31/2031", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2027", end: "01/31/2031", current: true }],
+    history: [
+      { date: "06/09/2026", text: "Created by Marcos Andrade" },
+      { date: "06/19/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/30/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "471, 494", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "862.50 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "471, 494", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "862.50 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "471, 494", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "862.50 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "471, 494", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "862.50 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "471, 494", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "862.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", benefitType: "Airport Lounge Access", benefitId: "5100007", cardTypes: ["Visa Infinite"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Ext Lvl 1", status: "pending-approval", isCore: true,
+    parentBenefitId: "5100001", parentBenefitName: "Caribbean Airport Lounge Access: Base",
+    baseBenefitId: "5100001", baseBenefitName: "Caribbean Airport Lounge Access: Base",
+    baseRelatedBenefits: [
+      { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders, Mexico: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "06/10/2026", text: "Created from Caribbean Airport Lounge Access: Base (Base) by Carolina Silva" },
+      { date: "06/17/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/28/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Infinite", spendTierIds: "590", coverage: "Airport Lounge Access Tier 1", cost: "3,680.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Caribbean Airport Lounge Access – Visa Infinite Cardholders, Mexico: Ext. Lvl 2", benefitType: "Airport Lounge Access", benefitId: "5100008", cardTypes: ["Visa Infinite"], effectiveStart: "01/01/2025", effectiveEnd: "12/31/2026", hierarchyLevel: "Ext Lvl 2", status: "published", isCore: false,
+    parentBenefitId: "5100007", parentBenefitName: "Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1",
+    baseBenefitId: "5100001", baseBenefitName: "Caribbean Airport Lounge Access: Base",
+    baseRelatedBenefits: [
+      { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Caribbean Airport Lounge Access – Visa Infinite Cardholders, Mexico: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "01/01/2025", end: "12/31/2026", current: true }],
+    history: [
+      { date: "12/15/2024", text: "Created from Caribbean Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1 (Ext. Lvl 1) by Carolina Silva" },
+      { date: "12/20/2024", text: "Submitted for approval by Carolina Silva" },
+      { date: "12/28/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Visa Infinite Elite Package"],
+    productGroups: [
+      { cardType: "Visa Infinite", spendTierIds: "264", coverage: "Airport Lounge Access Tier 1", cost: "4,025.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Worldwide Travel Insurance – Business Cardholders: Ext. Lvl 1", benefitType: "Travel Insurance", benefitId: "5100009", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "11/01/2026", effectiveEnd: "10/31/2029", hierarchyLevel: "Ext Lvl 1", status: "rejected", isCore: false,
+    parentBenefitId: "5100002", parentBenefitName: "Worldwide Travel Insurance",
+    baseBenefitId: "5100002", baseBenefitName: "Worldwide Travel Insurance",
+    baseRelatedBenefits: [
+      { name: "Worldwide Travel Insurance – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "Worldwide Travel Insurance – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "11/01/2026", end: "10/31/2029", current: true }],
+    history: [
+      { date: "06/11/2026", text: "Created from Worldwide Travel Insurance (Base) by Fernanda Lima" },
+      { date: "06/19/2026", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/29/2026", text: "Rejected by Carolina Silva", comment: { label: "06/29/2026 Carolina Silva:", text: "Rejected. Coverage limits for business travel need Legal review before this can be resubmitted." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "470, 829", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "2,415.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "470, 829", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "2,415.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "470, 829", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "2,415.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Worldwide Travel Insurance – Cayman Islands Region: Ext. Lvl 1", benefitType: "Travel Insurance", benefitId: "5100010", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "07/01/2024", effectiveEnd: "06/30/2026", hierarchyLevel: "Ext Lvl 1", status: "expired", isCore: false,
+    parentBenefitId: "5100002", parentBenefitName: "Worldwide Travel Insurance",
+    baseBenefitId: "5100002", baseBenefitName: "Worldwide Travel Insurance",
+    baseRelatedBenefits: [
+      { name: "Worldwide Travel Insurance – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "Worldwide Travel Insurance – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "07/01/2024", end: "06/30/2026", current: true }],
+    history: [
+      { date: "06/15/2024", text: "Created from Worldwide Travel Insurance (Base) by Fernanda Lima" },
+      { date: "06/22/2024", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/29/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Regional LatAm Package"],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "862, 734", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "166.75 KYD" },
+      { cardType: "Visa Signature", spendTierIds: "862, 734", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "166.75 KYD" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "862, 734", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "166.75 KYD" },
+      { cardType: "Visa Infinite", spendTierIds: "862, 734", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "166.75 KYD" }
+    ]
+  }
+];
+
+const BENEFIT_SET_A3 = [
+  {
+    benefitName: "Regional Airport Lounge Access: Base", benefitType: "Airport Lounge Access", benefitId: "9100001", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "01/01/2027", effectiveEnd: "12/31/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [
+      { name: "Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Regional Airport Lounge Access – Visa Infinite Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    versions: [{ version: 1, start: "01/01/2027", end: "12/31/2030", current: true }],
+    history: [
+      { date: "06/07/2026", text: "Created by Marcos Andrade" },
+      { date: "06/21/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1146, 1147, 1148", coverage: "Lounge Tier 1, Lounge Tier 2, Lounge Tier 3", cost: "2,160.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "International Travel Protection", benefitType: "Travel Insurance", benefitId: "9100002", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "12/01/2026", effectiveEnd: "11/30/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [
+      { name: "International Travel Protection – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "International Travel Protection – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "12/01/2026", end: "11/30/2030", current: true }],
+    history: [
+      { date: "06/13/2026", text: "Created by Carolina Silva" },
+      { date: "06/24/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "825, 756, 355", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "1,620.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "825, 756, 355", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "1,620.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "825, 756, 355", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "1,620.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "825, 756, 355", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2, Travel Insurance Tier 3", cost: "1,620.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Rental Car Theft Protection", benefitType: "Rental Car Insurance", benefitId: "9100003", cardTypes: ["Visa Signature", "Visa Signature Preferred", "Visa Infinite", "Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "01/01/2027", effectiveEnd: "12/31/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "01/01/2027", end: "12/31/2030", current: true }],
+    history: [
+      { date: "06/16/2026", text: "Created by Fernanda Lima" },
+      { date: "06/26/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" },
+      { cardType: "Visa Business", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "427, 1089", coverage: "Rental Car Insurance Tier 1, Rental Car Insurance Tier 2", cost: "855.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "VIP Hotel Check-In", benefitType: "Hotel Check-In Priority", benefitId: "9100004", cardTypes: ["Visa Signature Preferred", "Visa Infinite", "Visa Business Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2028", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2028", current: true }],
+    history: [
+      { date: "06/04/2026", text: "Created by Fernanda Lima" },
+      { date: "06/13/2026", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/23/2026", text: "Rejected by Ricardo Costa", comment: { label: "06/23/2026 Ricardo Costa:", text: "Rejected. Front-desk partner coverage doesn't yet extend to all listed properties -- resubmit once the hotel partner list is finalized." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "1116", coverage: "Hotel Check-In Priority Tier 1", cost: "270.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1116", coverage: "Hotel Check-In Priority Tier 1", cost: "270.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "1116", coverage: "Hotel Check-In Priority Tier 1", cost: "270.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "24/7 Concierge Assistance", benefitType: "Concierge Services", benefitId: "9100005", cardTypes: ["Visa Signature Preferred", "Visa Infinite", "Visa Business Platinum"], effectiveStart: "03/01/2023", effectiveEnd: "02/28/2026", hierarchyLevel: "Base", status: "expired", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "03/01/2023", end: "02/28/2026", current: true }],
+    history: [
+      { date: "02/15/2023", text: "Created by Carolina Silva" },
+      { date: "02/20/2023", text: "Submitted for approval by Carolina Silva" },
+      { date: "02/27/2023", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Gold Lifestyle Package"],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "795, 1133", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,080.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "795, 1133", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,080.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "795, 1133", coverage: "Concierge Services Tier 1, Concierge Services Tier 2", cost: "1,080.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Extended Product Warranty", benefitType: "Extended Warranty", benefitId: "9100006", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "02/01/2027", effectiveEnd: "01/31/2031", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2027", end: "01/31/2031", current: true }],
+    history: [
+      { date: "06/17/2026", text: "Created by Marcos Andrade" },
+      { date: "06/27/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "571, 594", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "675.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "571, 594", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "675.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "571, 594", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "675.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "571, 594", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "675.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "571, 594", coverage: "Extended Warranty Tier 1, Extended Warranty Tier 2", cost: "675.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", benefitType: "Airport Lounge Access", benefitId: "9100007", cardTypes: ["Visa Infinite"], effectiveStart: "02/01/2027", effectiveEnd: "01/31/2031", hierarchyLevel: "Ext Lvl 1", status: "saved-draft", isCore: true,
+    parentBenefitId: "9100001", parentBenefitName: "Regional Airport Lounge Access: Base",
+    baseBenefitId: "9100001", baseBenefitName: "Regional Airport Lounge Access: Base",
+    baseRelatedBenefits: [
+      { name: "Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Regional Airport Lounge Access – Visa Infinite Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2027", end: "01/31/2031", current: true }],
+    history: [
+      { date: "06/18/2026", text: "Created from Regional Airport Lounge Access: Base (Base) by Marcos Andrade" },
+      { date: "06/28/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Infinite", spendTierIds: "690", coverage: "Airport Lounge Access Tier 1", cost: "2,880.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Regional Airport Lounge Access – Visa Infinite Cardholders, Argentina: Ext. Lvl 2", benefitType: "Airport Lounge Access", benefitId: "9100008", cardTypes: ["Visa Infinite"], effectiveStart: "12/01/2026", effectiveEnd: "11/30/2028", hierarchyLevel: "Ext Lvl 2", status: "pending-approval", isCore: false,
+    parentBenefitId: "9100007", parentBenefitName: "Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1",
+    baseBenefitId: "9100001", baseBenefitName: "Regional Airport Lounge Access: Base",
+    baseRelatedBenefits: [
+      { name: "Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
+        { name: "Regional Airport Lounge Access – Visa Infinite Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "12/01/2026", end: "11/30/2028", current: true }],
+    history: [
+      { date: "06/20/2026", text: "Created from Regional Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1 (Ext. Lvl 1) by Marcos Andrade" },
+      { date: "06/29/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Infinite", spendTierIds: "364", coverage: "Airport Lounge Access Tier 1", cost: "3,150.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "International Travel Protection – Business Cardholders: Ext. Lvl 1", benefitType: "Travel Insurance", benefitId: "9100009", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "08/01/2024", effectiveEnd: "07/31/2026", hierarchyLevel: "Ext Lvl 1", status: "expired", isCore: false,
+    parentBenefitId: "9100002", parentBenefitName: "International Travel Protection",
+    baseBenefitId: "9100002", baseBenefitName: "International Travel Protection",
+    baseRelatedBenefits: [
+      { name: "International Travel Protection – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "International Travel Protection – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "08/01/2024", end: "07/31/2026", current: true }],
+    history: [
+      { date: "07/15/2024", text: "Created from International Travel Protection (Base) by Fernanda Lima" },
+      { date: "07/22/2024", text: "Submitted for approval by Fernanda Lima" },
+      { date: "07/29/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Business Elite Package"],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "570, 929", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "1,890.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "570, 929", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "1,890.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "570, 929", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "1,890.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "International Travel Protection – Cayman Islands Region: Ext. Lvl 1", benefitType: "Travel Insurance", benefitId: "9100010", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "01/01/2025", effectiveEnd: "12/31/2028", hierarchyLevel: "Ext Lvl 1", status: "published", isCore: false,
+    parentBenefitId: "9100002", parentBenefitName: "International Travel Protection",
+    baseBenefitId: "9100002", baseBenefitName: "International Travel Protection",
+    baseRelatedBenefits: [
+      { name: "International Travel Protection – Business Cardholders: Ext. Lvl 1", children: [] },
+      { name: "International Travel Protection – Cayman Islands Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "01/01/2025", end: "12/31/2028", current: true }],
+    history: [
+      { date: "12/15/2024", text: "Created from International Travel Protection (Base) by Fernanda Lima" },
+      { date: "12/20/2024", text: "Submitted for approval by Fernanda Lima" },
+      { date: "12/28/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Regional LatAm Package"],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "962, 834", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "130.50 KYD" },
+      { cardType: "Visa Signature", spendTierIds: "962, 834", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "130.50 KYD" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "962, 834", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "130.50 KYD" },
+      { cardType: "Visa Infinite", spendTierIds: "962, 834", coverage: "Travel Insurance Tier 1, Travel Insurance Tier 2", cost: "130.50 KYD" }
+    ]
+  }
+];
+
+const BENEFIT_SET_B1 = [
   {
     benefitName: "Grocery Cashback", benefitType: "Grocery Rewards", benefitId: "8528109", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "01/15/2024", effectiveEnd: "01/14/2028", hierarchyLevel: "Base", status: "published", isCore: true,
     relatedBenefits: [
@@ -693,7 +1095,377 @@ const BENEFIT_SET_B = [
   }
 ];
 
-const BENEFIT_SET_C = [
+const BENEFIT_SET_B2 = [
+  {
+    benefitName: "Supermarket Cashback", benefitType: "Grocery Rewards", benefitId: "5200001", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "07/01/2026", effectiveEnd: "06/30/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [
+      { name: "Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Supermarket Cashback – Visa Platinum & Above, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    versions: [{ version: 1, start: "07/01/2026", end: "06/30/2030", current: true }],
+    history: [
+      { date: "05/20/2026", text: "Created by Carolina Silva" },
+      { date: "06/02/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/18/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "471, 823, 690", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "782.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "471, 823, 690", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "782.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "471, 823, 690", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "782.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1", benefitType: "Grocery Rewards", benefitId: "5200002", cardTypes: ["Visa Platinum"], effectiveStart: "08/01/2026", effectiveEnd: "06/30/2030", hierarchyLevel: "Ext Lvl 1", status: "rejected", isCore: false,
+    parentBenefitId: "5200001", parentBenefitName: "Supermarket Cashback",
+    baseBenefitId: "5200001", baseBenefitName: "Supermarket Cashback",
+    baseRelatedBenefits: [
+      { name: "Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Supermarket Cashback – Visa Platinum & Above, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "08/01/2026", end: "06/30/2030", current: true }],
+    history: [
+      { date: "06/01/2026", text: "Created from Supermarket Cashback (Base) by Carolina Silva" },
+      { date: "06/09/2026", text: "Submitted for approval by Carolina Silva" },
+      { date: "06/19/2026", text: "Rejected by Ricardo Costa", comment: { label: "06/19/2026 Ricardo Costa:", text: "Rejected. The higher cashback rate for this tier isn't yet funded in the current budget cycle -- resubmit next quarter." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "629", coverage: "Grocery Rewards Tier 1", cost: "1,092.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Meal Delivery Credit", benefitType: "Food Delivery Rewards", benefitId: "5200003", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2028", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2028", current: true }],
+    history: [
+      { date: "06/12/2026", text: "Created by Fernanda Lima" },
+      { date: "06/22/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "995", coverage: "Food Delivery Rewards Tier 1", cost: "483.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "995", coverage: "Food Delivery Rewards Tier 1", cost: "483.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "995", coverage: "Food Delivery Rewards Tier 1", cost: "483.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Supermarket Cashback – Visa Platinum & Above, Argentina: Ext. Lvl 2", benefitType: "Grocery Rewards", benefitId: "5200004", cardTypes: ["Visa Platinum"], effectiveStart: "01/01/2025", effectiveEnd: "12/31/2026", hierarchyLevel: "Ext Lvl 2", status: "published", isCore: false,
+    parentBenefitId: "5200002", parentBenefitName: "Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1",
+    baseBenefitId: "5200001", baseBenefitName: "Supermarket Cashback",
+    baseRelatedBenefits: [
+      { name: "Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Supermarket Cashback – Visa Platinum & Above, Argentina: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "01/01/2025", end: "12/31/2026", current: true }],
+    history: [
+      { date: "12/15/2024", text: "Created from Supermarket Cashback – Visa Platinum & Above: Ext. Lvl 1 (Ext. Lvl 1) by Carolina Silva" },
+      { date: "12/20/2024", text: "Submitted for approval by Carolina Silva" },
+      { date: "12/28/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Classic Everyday Package"],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "785", coverage: "Grocery Rewards Tier 1", cost: "4,370.00 MXN" }
+    ]
+  },
+  {
+    benefitName: "Entertainment Streaming Bundle", benefitType: "Streaming Subscription", benefitId: "5200005", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2030", current: true }],
+    history: [
+      { date: "05/25/2026", text: "Created by Marcos Andrade" },
+      { date: "06/05/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/20/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "559, 277", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "207.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "559, 277", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "207.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "559, 277", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "207.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "559, 277", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "207.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Dining Rewards Program", benefitType: "Dining Discount", benefitId: "5200006", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "05/28/2026", text: "Created by Carolina Silva" },
+      { date: "06/08/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/23/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "246, 534", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "402.50 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "246, 534", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "402.50 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "246, 534", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "402.50 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "246, 534", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "402.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Apparel Retailer Cashback", benefitType: "Retail Cashback", benefitId: "5200007", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "12/20/2026", effectiveEnd: "12/19/2028", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "12/20/2026", end: "12/19/2028", current: true }],
+    history: [
+      { date: "06/13/2026", text: "Created by Fernanda Lima" },
+      { date: "06/24/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "339, 727", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "690.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "339, 727", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "690.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "339, 727", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "690.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "339, 727", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "690.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Retail Alliance Discounts", benefitType: "Retail Discount", benefitId: "5200008", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: false,
+    relatedBenefits: [
+      { name: "Retail Alliance Discounts – Premium Tier Cardholders: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "06/02/2026", text: "Created by Marcos Andrade" },
+      { date: "06/14/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/26/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "450, 299", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "575.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "450, 299", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "575.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "450, 299", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "575.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "450, 299", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "575.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "450, 299", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "575.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Retail Alliance Discounts – Premium Tier Cardholders: Ext. Lvl 1", benefitType: "Retail Discount", benefitId: "5200009", cardTypes: ["Visa Signature Preferred", "Visa Infinite"], effectiveStart: "01/01/2024", effectiveEnd: "12/31/2025", hierarchyLevel: "Ext Lvl 1", status: "expired", isCore: false,
+    parentBenefitId: "5200008", parentBenefitName: "Retail Alliance Discounts",
+    baseBenefitId: "5200008", baseBenefitName: "Retail Alliance Discounts",
+    baseRelatedBenefits: [
+      { name: "Retail Alliance Discounts – Premium Tier Cardholders: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "01/01/2024", end: "12/31/2025", current: true }],
+    history: [
+      { date: "12/15/2023", text: "Created from Retail Alliance Discounts (Base) by Marcos Andrade" },
+      { date: "12/20/2023", text: "Submitted for approval by Marcos Andrade" },
+      { date: "12/28/2023", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Gold Lifestyle Package"],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "1080", coverage: "Retail Discount Tier 1", cost: "1,035.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1080", coverage: "Retail Discount Tier 1", cost: "1,035.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Online Backup Subscription", benefitType: "Digital Subscription", benefitId: "5200010", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "09/15/2026", effectiveEnd: "09/14/2029", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/15/2026", end: "09/14/2029", current: true }],
+    history: [
+      { date: "06/09/2026", text: "Created by Fernanda Lima" },
+      { date: "06/17/2026", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/27/2026", text: "Rejected by Carolina Silva", comment: { label: "06/27/2026 Carolina Silva:", text: "Rejected. Supplier contract for cloud storage capacity hasn't been finalized -- resubmit once terms are signed." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "1002", coverage: "Digital Subscription Tier 1", cost: "172.50 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1002", coverage: "Digital Subscription Tier 1", cost: "172.50 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1002", coverage: "Digital Subscription Tier 1", cost: "172.50 BRL" }
+    ]
+  }
+];
+
+const BENEFIT_SET_B3 = [
+  {
+    benefitName: "Grocery Rewards Plus", benefitType: "Grocery Rewards", benefitId: "9200001", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "08/01/2027", effectiveEnd: "07/31/2031", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [
+      { name: "Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Grocery Rewards Plus – Visa Platinum & Above, Guatemala: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    versions: [{ version: 1, start: "08/01/2027", end: "07/31/2031", current: true }],
+    history: [
+      { date: "06/11/2026", text: "Created by Carolina Silva" },
+      { date: "06/25/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "571, 923, 790", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "612.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "571, 923, 790", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "612.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "571, 923, 790", coverage: "Grocery Rewards Tier 1, Grocery Rewards Tier 2, Grocery Rewards Tier 3", cost: "612.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1", benefitType: "Grocery Rewards", benefitId: "9200002", cardTypes: ["Visa Platinum"], effectiveStart: "02/01/2024", effectiveEnd: "01/31/2026", hierarchyLevel: "Ext Lvl 1", status: "expired", isCore: false,
+    parentBenefitId: "9200001", parentBenefitName: "Grocery Rewards Plus",
+    baseBenefitId: "9200001", baseBenefitName: "Grocery Rewards Plus",
+    baseRelatedBenefits: [
+      { name: "Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Grocery Rewards Plus – Visa Platinum & Above, Guatemala: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2024", end: "01/31/2026", current: true }],
+    history: [
+      { date: "01/15/2024", text: "Created from Grocery Rewards Plus (Base) by Carolina Silva" },
+      { date: "01/22/2024", text: "Submitted for approval by Carolina Silva" },
+      { date: "01/30/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Classic Everyday Package"],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "729", coverage: "Grocery Rewards Tier 1", cost: "855.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Food Delivery Rewards", benefitType: "Food Delivery Rewards", benefitId: "9200003", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2028", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2028", current: true }],
+    history: [
+      { date: "06/06/2026", text: "Created by Fernanda Lima" },
+      { date: "06/15/2026", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/25/2026", text: "Rejected by Marcos Andrade", comment: { label: "06/25/2026 Marcos Andrade:", text: "Rejected. Delivery partner list needs to include at least one provider per country before this can launch region-wide." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "1095", coverage: "Food Delivery Rewards Tier 1", cost: "378.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "1095", coverage: "Food Delivery Rewards Tier 1", cost: "378.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1095", coverage: "Food Delivery Rewards Tier 1", cost: "378.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Grocery Rewards Plus – Visa Platinum & Above, Guatemala: Ext. Lvl 2", benefitType: "Grocery Rewards", benefitId: "9200004", cardTypes: ["Visa Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2027", hierarchyLevel: "Ext Lvl 2", status: "pending-approval", isCore: false,
+    parentBenefitId: "9200002", parentBenefitName: "Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1",
+    baseBenefitId: "9200001", baseBenefitName: "Grocery Rewards Plus",
+    baseRelatedBenefits: [
+      { name: "Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1", children: [
+        { name: "Grocery Rewards Plus – Visa Platinum & Above, Guatemala: Ext. Lvl 2", children: [] }
+      ] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2027", current: true }],
+    history: [
+      { date: "06/09/2026", text: "Created from Grocery Rewards Plus – Visa Platinum & Above: Ext. Lvl 1 (Ext. Lvl 1) by Carolina Silva" },
+      { date: "06/19/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/28/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "885", coverage: "Grocery Rewards Tier 1", cost: "3,420.00 MXN" }
+    ]
+  },
+  {
+    benefitName: "Streaming Subscription Credit", benefitType: "Streaming Subscription", benefitId: "9200005", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "11/01/2026", effectiveEnd: "10/31/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "11/01/2026", end: "10/31/2030", current: true }],
+    history: [
+      { date: "06/14/2026", text: "Created by Marcos Andrade" },
+      { date: "06/24/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "659, 377", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "162.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "659, 377", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "162.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "659, 377", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "162.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "659, 377", coverage: "Streaming Subscription Tier 1, Streaming Subscription Tier 2", cost: "162.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fine Dining Discount Program", benefitType: "Dining Discount", benefitId: "9200006", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "12/01/2026", effectiveEnd: "11/30/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "12/01/2026", end: "11/30/2030", current: true }],
+    history: [
+      { date: "06/16/2026", text: "Created by Carolina Silva" },
+      { date: "06/27/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "346, 634", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "315.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "346, 634", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "315.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "346, 634", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "315.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "346, 634", coverage: "Dining Discount Tier 1, Dining Discount Tier 2", cost: "315.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fashion & Accessories Cashback", benefitType: "Retail Cashback", benefitId: "9200007", cardTypes: ["Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "10/15/2026", effectiveEnd: "10/14/2028", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/15/2026", end: "10/14/2028", current: true }],
+    history: [
+      { date: "06/08/2026", text: "Created by Fernanda Lima" },
+      { date: "06/17/2026", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/26/2026", text: "Rejected by Ricardo Costa", comment: { label: "06/26/2026 Ricardo Costa:", text: "Rejected. Overlaps too closely with the existing retail cashback benefit -- please differentiate the merchant list before resubmitting." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Platinum", spendTierIds: "439, 827", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "540.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "439, 827", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "540.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "439, 827", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "540.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "439, 827", coverage: "Retail Cashback Tier 1, Retail Cashback Tier 2", cost: "540.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Merchant Partner Discounts", benefitType: "Retail Discount", benefitId: "9200008", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred"], effectiveStart: "11/01/2026", effectiveEnd: "10/31/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [
+      { name: "Merchant Partner Discounts – Premium Tier Cardholders: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "11/01/2026", end: "10/31/2030", current: true }],
+    history: [
+      { date: "06/15/2026", text: "Created by Marcos Andrade" },
+      { date: "06/25/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "550, 399", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "450.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "550, 399", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "450.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "550, 399", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "450.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "550, 399", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "450.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "550, 399", coverage: "Retail Discount Tier 1, Retail Discount Tier 2", cost: "450.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Merchant Partner Discounts – Premium Tier Cardholders: Ext. Lvl 1", benefitType: "Retail Discount", benefitId: "9200009", cardTypes: ["Visa Signature Preferred", "Visa Infinite"], effectiveStart: "03/01/2025", effectiveEnd: "02/28/2029", hierarchyLevel: "Ext Lvl 1", status: "published", isCore: false,
+    parentBenefitId: "9200008", parentBenefitName: "Merchant Partner Discounts",
+    baseBenefitId: "9200008", baseBenefitName: "Merchant Partner Discounts",
+    baseRelatedBenefits: [
+      { name: "Merchant Partner Discounts – Premium Tier Cardholders: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "03/01/2025", end: "02/28/2029", current: true }],
+    history: [
+      { date: "02/15/2025", text: "Created from Merchant Partner Discounts (Base) by Marcos Andrade" },
+      { date: "02/20/2025", text: "Submitted for approval by Marcos Andrade" },
+      { date: "02/27/2025", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Gold Lifestyle Package"],
+    productGroups: [
+      { cardType: "Visa Signature Preferred", spendTierIds: "1180", coverage: "Retail Discount Tier 1", cost: "810.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1180", coverage: "Retail Discount Tier 1", cost: "810.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Cloud Storage Credit", benefitType: "Digital Subscription", benefitId: "9200010", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "07/01/2023", effectiveEnd: "06/30/2026", hierarchyLevel: "Base", status: "expired", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "07/01/2023", end: "06/30/2026", current: true }],
+    history: [
+      { date: "06/15/2023", text: "Created by Fernanda Lima" },
+      { date: "06/20/2023", text: "Submitted for approval by Fernanda Lima" },
+      { date: "06/28/2023", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Digital Essentials Package"],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "1102", coverage: "Digital Subscription Tier 1", cost: "135.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1102", coverage: "Digital Subscription Tier 1", cost: "135.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1102", coverage: "Digital Subscription Tier 1", cost: "135.00 BRL" }
+    ]
+  }
+];
+
+const BENEFIT_SET_C1 = [
   {
     benefitName: "Gym Membership Discount", benefitType: "Wellness Discount", benefitId: "8065358", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred"], effectiveStart: "02/01/2024", effectiveEnd: "01/31/2028", hierarchyLevel: "Base", status: "published", isCore: false,
     relatedBenefits: [],
@@ -897,10 +1669,416 @@ const BENEFIT_SET_C = [
   }
 ];
 
-const BENEFIT_ROW_SETS = [BENEFIT_SET_A, BENEFIT_SET_B, BENEFIT_SET_C];
+const BENEFIT_SET_C2 = [
+  {
+    benefitName: "Fitness Membership Discount", benefitType: "Wellness Discount", benefitId: "5300001", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2030", current: true }],
+    history: [
+      { date: "05/22/2026", text: "Created by Fernanda Lima" },
+      { date: "06/03/2026", text: "Saved as draft by Fernanda Lima" },
+      { date: "06/17/2026", text: "Submitted for approval by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "953, 721", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "368.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "953, 721", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "368.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "953, 721", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "368.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "953, 721", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "368.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Virtual Doctor Access", benefitType: "Telehealth Access", benefitId: "5300002", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2028", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2028", current: true }],
+    history: [
+      { date: "06/10/2026", text: "Created by Carolina Silva" },
+      { date: "06/21/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "1019", coverage: "Telehealth Access Tier 1", cost: "322.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "1019", coverage: "Telehealth Access Tier 1", cost: "322.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1019", coverage: "Telehealth Access Tier 1", cost: "322.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1019", coverage: "Telehealth Access Tier 1", cost: "322.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fuel Savings Program", benefitType: "Fuel Rewards", benefitId: "5300003", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Business"], effectiveStart: "07/15/2026", effectiveEnd: "06/30/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [
+      { name: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Fuel Savings Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Fuel Savings Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "07/15/2026", end: "06/30/2030", current: true }],
+    history: [
+      { date: "05/26/2026", text: "Created by Marcos Andrade" },
+      { date: "06/06/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/22/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "833, 346, 336", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "621.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "833, 346, 336", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "621.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "833, 346, 336", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "621.00 BRL" },
+      { cardType: "Visa Business", spendTierIds: "833, 346, 336", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "621.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Business Card Cashback", benefitType: "Cashback Program", benefitId: "5300004", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "09/15/2026", effectiveEnd: "09/14/2029", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/15/2026", end: "09/14/2029", current: true }],
+    history: [
+      { date: "06/03/2026", text: "Created by Marcos Andrade" },
+      { date: "06/12/2026", text: "Submitted for approval by Marcos Andrade" },
+      { date: "06/22/2026", text: "Rejected by Carolina Silva", comment: { label: "06/22/2026 Carolina Silva:", text: "Rejected. Cashback rate exceeds the approved budget for the Business card portfolio -- resubmit with a revised rate." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "247, 649", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "1,265.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "247, 649", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "1,265.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "247, 649", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "1,265.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1", benefitType: "Fuel Rewards", benefitId: "5300005", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "11/15/2026", effectiveEnd: "04/30/2030", hierarchyLevel: "Ext Lvl 1", status: "saved-draft", isCore: false,
+    parentBenefitId: "5300003", parentBenefitName: "Fuel Savings Program",
+    baseBenefitId: "5300003", baseBenefitName: "Fuel Savings Program",
+    baseRelatedBenefits: [
+      { name: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Fuel Savings Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Fuel Savings Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "11/15/2026", end: "04/30/2030", current: true }],
+    history: [
+      { date: "06/12/2026", text: "Created from Fuel Savings Program (Base) by Carolina Silva" },
+      { date: "06/23/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "749, 908", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,667.50 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "749, 908", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,667.50 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "749, 908", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,667.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Corporate Travel Rewards", benefitType: "Travel Rewards", benefitId: "5300006", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2030", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2030", current: true }],
+    history: [
+      { date: "05/24/2026", text: "Created by Fernanda Lima" },
+      { date: "06/04/2026", text: "Saved as draft by Fernanda Lima" },
+      { date: "06/19/2026", text: "Submitted for approval by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "755, 754", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,840.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "755, 754", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,840.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "755, 754", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,840.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fuel Savings Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", benefitType: "Fuel Rewards", benefitId: "5300007", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "02/01/2027", effectiveEnd: "04/30/2030", hierarchyLevel: "Ext Lvl 2", status: "rejected", isCore: false,
+    parentBenefitId: "5300005", parentBenefitName: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1",
+    baseBenefitId: "5300003", baseBenefitName: "Fuel Savings Program",
+    baseRelatedBenefits: [
+      { name: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Fuel Savings Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Fuel Savings Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2027", end: "04/30/2030", current: true }],
+    history: [
+      { date: "06/18/2026", text: "Created from Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1 (Ext. Lvl 1) by Carolina Silva" },
+      { date: "06/26/2026", text: "Submitted for approval by Carolina Silva" },
+      { date: "07/02/2026", text: "Rejected by Marcos Andrade", comment: { label: "07/02/2026 Marcos Andrade:", text: "Rejected. Argentina fuel partner pricing hasn't been locked in ARS yet -- resubmit once the supplier contract is signed." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "233", coverage: "Fuel Rewards Tier 1", cost: "209,875.00 ARS" },
+      { cardType: "Visa Business Gold", spendTierIds: "233", coverage: "Fuel Rewards Tier 1", cost: "209,875.00 ARS" },
+      { cardType: "Visa Business Platinum", spendTierIds: "233", coverage: "Fuel Rewards Tier 1", cost: "209,875.00 ARS" }
+    ]
+  },
+  {
+    benefitName: "Cardholder Anniversary Bonus", benefitType: "Loyalty Rewards", benefitId: "5300008", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "07/01/2025", effectiveEnd: "06/30/2028", hierarchyLevel: "Base", status: "published", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "07/01/2025", end: "06/30/2028", current: true }],
+    history: [
+      { date: "06/15/2025", text: "Created by Marcos Andrade" },
+      { date: "06/20/2025", text: "Submitted for approval by Marcos Andrade" },
+      { date: "06/28/2025", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Platinum Rewards Package"],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "609, 782", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "494.50 BRL" }
+    ]
+  },
+  {
+    benefitName: "Fuel Savings Program – Guatemala Region: Ext. Lvl 1", benefitType: "Fuel Rewards", benefitId: "5300009", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "12/01/2023", effectiveEnd: "11/30/2025", hierarchyLevel: "Ext Lvl 1", status: "expired", isCore: false,
+    parentBenefitId: "5300003", parentBenefitName: "Fuel Savings Program",
+    baseBenefitId: "5300003", baseBenefitName: "Fuel Savings Program",
+    baseRelatedBenefits: [
+      { name: "Fuel Savings Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Fuel Savings Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Fuel Savings Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "12/01/2023", end: "11/30/2025", current: true }],
+    history: [
+      { date: "11/15/2023", text: "Created from Fuel Savings Program (Base) by Fernanda Lima" },
+      { date: "11/22/2023", text: "Submitted for approval by Fernanda Lima" },
+      { date: "11/29/2023", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Classic Everyday Package"],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "745", coverage: "Fuel Rewards Tier 1", cost: "977.50 GTQ" },
+      { cardType: "Visa Gold", spendTierIds: "745", coverage: "Fuel Rewards Tier 1", cost: "977.50 GTQ" },
+      { cardType: "Visa Platinum", spendTierIds: "745", coverage: "Fuel Rewards Tier 1", cost: "977.50 GTQ" }
+    ]
+  },
+  {
+    benefitName: "Bonus Points Multiplier", benefitType: "Rewards Program", benefitId: "5300010", cardTypes: ["Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "08/01/2026", effectiveEnd: "01/31/2031", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "08/01/2026", end: "01/31/2031", current: true }],
+    history: [
+      { date: "05/30/2026", text: "Created by Carolina Silva" },
+      { date: "06/10/2026", text: "Saved as draft by Carolina Silva" },
+      { date: "06/24/2026", text: "Submitted for approval by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature", spendTierIds: "985, 556, 895", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "2,530.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "985, 556, 895", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "2,530.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "985, 556, 895", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "2,530.00 BRL" }
+    ]
+  }
+];
+
+const BENEFIT_SET_C3 = [
+  {
+    benefitName: "Health Club Membership Discount", benefitType: "Wellness Discount", benefitId: "9300001", cardTypes: ["Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "06/13/2026", text: "Created by Fernanda Lima" },
+      { date: "06/24/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Gold", spendTierIds: "1053, 821", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "288.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1053, 821", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "288.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1053, 821", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "288.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "1053, 821", coverage: "Wellness Discount Tier 1, Wellness Discount Tier 2", cost: "288.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Telehealth Consultation Access", benefitType: "Telehealth Access", benefitId: "9300002", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature"], effectiveStart: "09/01/2026", effectiveEnd: "08/31/2028", hierarchyLevel: "Base", status: "rejected", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "08/31/2028", current: true }],
+    history: [
+      { date: "06/05/2026", text: "Created by Carolina Silva" },
+      { date: "06/14/2026", text: "Submitted for approval by Carolina Silva" },
+      { date: "06/24/2026", text: "Rejected by Ricardo Costa", comment: { label: "06/24/2026 Ricardo Costa:", text: "Rejected. Telehealth provider network doesn't yet cover Guatemala or the Cayman Islands -- resubmit once regional coverage is confirmed." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "1119", coverage: "Telehealth Access Tier 1", cost: "252.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "1119", coverage: "Telehealth Access Tier 1", cost: "252.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "1119", coverage: "Telehealth Access Tier 1", cost: "252.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "1119", coverage: "Telehealth Access Tier 1", cost: "252.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Gas Station Rewards Program", benefitType: "Fuel Rewards", benefitId: "9300003", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Business"], effectiveStart: "08/01/2026", effectiveEnd: "07/31/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [
+      { name: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Gas Station Rewards Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Gas Station Rewards Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    versions: [{ version: 1, start: "08/01/2026", end: "07/31/2030", current: true }],
+    history: [
+      { date: "06/07/2026", text: "Created by Marcos Andrade" },
+      { date: "06/19/2026", text: "Saved as draft by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "933, 446, 436", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "486.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "933, 446, 436", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "486.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "933, 446, 436", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "486.00 BRL" },
+      { cardType: "Visa Business", spendTierIds: "933, 446, 436", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2, Fuel Rewards Tier 3", cost: "486.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Corporate Spend Cashback", benefitType: "Cashback Program", benefitId: "9300004", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "07/01/2023", effectiveEnd: "06/30/2026", hierarchyLevel: "Base", status: "expired", isCore: false,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "07/01/2023", end: "06/30/2026", current: true }],
+    history: [
+      { date: "06/18/2023", text: "Created by Marcos Andrade" },
+      { date: "06/22/2023", text: "Submitted for approval by Marcos Andrade" },
+      { date: "06/29/2023", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Business Elite Package"],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "347, 749", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "990.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "347, 749", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "990.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "347, 749", coverage: "Cashback Program Tier 1, Cashback Program Tier 2", cost: "990.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1", benefitType: "Fuel Rewards", benefitId: "9300005", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "11/01/2026", effectiveEnd: "04/30/2030", hierarchyLevel: "Ext Lvl 1", status: "rejected", isCore: false,
+    parentBenefitId: "9300003", parentBenefitName: "Gas Station Rewards Program",
+    baseBenefitId: "9300003", baseBenefitName: "Gas Station Rewards Program",
+    baseRelatedBenefits: [
+      { name: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Gas Station Rewards Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Gas Station Rewards Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "11/01/2026", end: "04/30/2030", current: true }],
+    history: [
+      { date: "06/14/2026", text: "Created from Gas Station Rewards Program (Base) by Carolina Silva" },
+      { date: "06/22/2026", text: "Submitted for approval by Carolina Silva" },
+      { date: "07/01/2026", text: "Rejected by Ricardo Costa", comment: { label: "07/01/2026 Ricardo Costa:", text: "Rejected. Fleet card fuel discount rate needs Finance sign-off before this can proceed." } }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "849, 1008", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,305.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "849, 1008", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,305.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "849, 1008", coverage: "Fuel Rewards Tier 1, Fuel Rewards Tier 2", cost: "1,305.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Business Trip Rewards", benefitType: "Travel Rewards", benefitId: "9300006", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2030", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2030", current: true }],
+    history: [
+      { date: "06/16/2026", text: "Created by Fernanda Lima" },
+      { date: "06/26/2026", text: "Saved as draft by Fernanda Lima" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "855, 854", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,440.00 BRL" },
+      { cardType: "Visa Business Gold", spendTierIds: "855, 854", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,440.00 BRL" },
+      { cardType: "Visa Business Platinum", spendTierIds: "855, 854", coverage: "Travel Rewards Tier 1, Travel Rewards Tier 2", cost: "1,440.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Gas Station Rewards Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", benefitType: "Fuel Rewards", benefitId: "9300007", cardTypes: ["Visa Business", "Visa Business Gold", "Visa Business Platinum"], effectiveStart: "02/01/2024", effectiveEnd: "01/31/2026", hierarchyLevel: "Ext Lvl 2", status: "expired", isCore: false,
+    parentBenefitId: "9300005", parentBenefitName: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1",
+    baseBenefitId: "9300003", baseBenefitName: "Gas Station Rewards Program",
+    baseRelatedBenefits: [
+      { name: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Gas Station Rewards Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Gas Station Rewards Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "02/01/2024", end: "01/31/2026", current: true }],
+    history: [
+      { date: "01/15/2024", text: "Created from Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1 (Ext. Lvl 1) by Carolina Silva" },
+      { date: "01/22/2024", text: "Submitted for approval by Carolina Silva" },
+      { date: "01/29/2024", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Business Elite Package"],
+    productGroups: [
+      { cardType: "Visa Business", spendTierIds: "333", coverage: "Fuel Rewards Tier 1", cost: "164,250.00 ARS" },
+      { cardType: "Visa Business Gold", spendTierIds: "333", coverage: "Fuel Rewards Tier 1", cost: "164,250.00 ARS" },
+      { cardType: "Visa Business Platinum", spendTierIds: "333", coverage: "Fuel Rewards Tier 1", cost: "164,250.00 ARS" }
+    ]
+  },
+  {
+    benefitName: "Loyalty Anniversary Reward", benefitType: "Loyalty Rewards", benefitId: "9300008", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum", "Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "10/01/2026", effectiveEnd: "09/30/2029", hierarchyLevel: "Base", status: "pending-approval", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "10/01/2026", end: "09/30/2029", current: true }],
+    history: [
+      { date: "05/29/2026", text: "Created by Marcos Andrade" },
+      { date: "06/09/2026", text: "Saved as draft by Marcos Andrade" },
+      { date: "06/23/2026", text: "Submitted for approval by Marcos Andrade" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" },
+      { cardType: "Visa Gold", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" },
+      { cardType: "Visa Platinum", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" },
+      { cardType: "Visa Signature", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "709, 882", coverage: "Loyalty Rewards Tier 1, Loyalty Rewards Tier 2", cost: "387.00 BRL" }
+    ]
+  },
+  {
+    benefitName: "Gas Station Rewards Program – Guatemala Region: Ext. Lvl 1", benefitType: "Fuel Rewards", benefitId: "9300009", cardTypes: ["Visa Classic", "Visa Gold", "Visa Platinum"], effectiveStart: "03/01/2025", effectiveEnd: "02/28/2028", hierarchyLevel: "Ext Lvl 1", status: "published", isCore: false,
+    parentBenefitId: "9300003", parentBenefitName: "Gas Station Rewards Program",
+    baseBenefitId: "9300003", baseBenefitName: "Gas Station Rewards Program",
+    baseRelatedBenefits: [
+      { name: "Gas Station Rewards Program – Business Fleet Cardholders: Ext. Lvl 1", children: [
+        { name: "Gas Station Rewards Program – Business Fleet Cardholders, Argentina: Ext. Lvl 2", children: [] }
+      ] },
+      { name: "Gas Station Rewards Program – Guatemala Region: Ext. Lvl 1", children: [] }
+    ],
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "03/01/2025", end: "02/28/2028", current: true }],
+    history: [
+      { date: "02/15/2025", text: "Created from Gas Station Rewards Program (Base) by Fernanda Lima" },
+      { date: "02/20/2025", text: "Submitted for approval by Fernanda Lima" },
+      { date: "02/27/2025", text: "Approved by Ricardo Costa" }
+    ],
+    includedInPackages: ["Bradesco Classic Everyday Package"],
+    productGroups: [
+      { cardType: "Visa Classic", spendTierIds: "845", coverage: "Fuel Rewards Tier 1", cost: "765.00 GTQ" },
+      { cardType: "Visa Gold", spendTierIds: "845", coverage: "Fuel Rewards Tier 1", cost: "765.00 GTQ" },
+      { cardType: "Visa Platinum", spendTierIds: "845", coverage: "Fuel Rewards Tier 1", cost: "765.00 GTQ" }
+    ]
+  },
+  {
+    benefitName: "Rewards Points Accelerator", benefitType: "Rewards Program", benefitId: "9300010", cardTypes: ["Visa Signature", "Visa Signature Preferred", "Visa Infinite"], effectiveStart: "09/01/2026", effectiveEnd: "02/28/2031", hierarchyLevel: "Base", status: "saved-draft", isCore: true,
+    relatedBenefits: [],
+    versions: [{ version: 1, start: "09/01/2026", end: "02/28/2031", current: true }],
+    history: [
+      { date: "06/17/2026", text: "Created by Carolina Silva" },
+      { date: "06/27/2026", text: "Saved as draft by Carolina Silva" }
+    ],
+    includedInPackages: [],
+    productGroups: [
+      { cardType: "Visa Signature", spendTierIds: "1085, 656, 995", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "1,980.00 BRL" },
+      { cardType: "Visa Signature Preferred", spendTierIds: "1085, 656, 995", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "1,980.00 BRL" },
+      { cardType: "Visa Infinite", spendTierIds: "1085, 656, 995", coverage: "Rewards Program Tier 1, Rewards Program Tier 2, Rewards Program Tier 3", cost: "1,980.00 BRL" }
+    ]
+  }
+];
+
+const BENEFIT_ROW_SETS = [
+  BENEFIT_SET_A1, BENEFIT_SET_B1, BENEFIT_SET_C1,
+  BENEFIT_SET_A2, BENEFIT_SET_B2, BENEFIT_SET_C2,
+  BENEFIT_SET_A3, BENEFIT_SET_B3, BENEFIT_SET_C3
+];
 
 const PAGINATION_STATE = {
   itemsPerPage: 10,
   totalItems: 90,
-  currentPage: 1
+  currentPage: 1,
+  /* null = unsorted (menu's original 9-chunk order). Set/toggled by the
+     column header click handlers in menu.js. */
+  sortColumn: null,
+  sortDirection: "asc"
 };
+
+/* Rank lookups for the two Menu columns whose sort order is meaningful
+   rather than alphabetical -- Hierarchy Level by lifecycle depth, Status by
+   the approval lifecycle the user specified (unsaved-draft never appears
+   on a menu row, per the comment above BENEFIT_SET_A1, so it isn't ranked
+   here). */
+const HIERARCHY_SORT_ORDER = ["Base", "Ext Lvl 1", "Ext Lvl 2"];
+const STATUS_SORT_ORDER = ["saved-draft", "pending-approval", "rejected", "published", "expired"];

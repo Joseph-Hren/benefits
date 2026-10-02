@@ -53,9 +53,10 @@
       <div class="page-actions">
         <button class="btn btn--secondary" type="button" id="btn-new-benefit">New Benefit</button>
         <button class="btn btn--primary" type="button" id="btn-search">
-          <img class="btn-icon" src="assets/icon-search.svg" alt="" />
+          <img class="btn-icon" id="btn-search-icon" src="assets/icon-search.svg" alt="" />
           Search
         </button>
+        <button class="btn btn--primary" type="button" id="btn-clear-search" hidden>Clear search</button>
       </div>
     </div>
 
@@ -64,18 +65,25 @@
       <span>= Core Benefits</span>
     </div>
 
+    <div class="empty-state" id="empty-state" hidden>
+      <p class="empty-state-text">No benefits found</p>
+      <button class="btn btn--primary" type="button" id="empty-state-clear-search">Clear search</button>
+    </div>
+
+    <div id="results-view">
     <table class="benefits-table">
       <thead>
         <tr>
-          <th class="col-name">Benefit Name</th>
-          <th class="col-type">Benefit Type</th>
-          <th class="col-id">Benefit ID</th>
-          <th class="col-cards">Card Types</th>
-          <th class="col-date">Effective Start</th>
-          <th class="col-date">Effective End</th>
-          <th class="col-hierarchy">Hierarchy Level</th>
-          <th class="col-status">
+          <th class="col-name sortable-th" data-sort-key="benefitName">Benefit Name<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-type sortable-th" data-sort-key="benefitType">Benefit Type<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-id sortable-th" data-sort-key="benefitId">Benefit ID<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-cards sortable-th" data-sort-key="cardTypes">Card Types<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-date sortable-th" data-sort-key="effectiveStart">Effective Start<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-date sortable-th" data-sort-key="effectiveEnd">Effective End<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-hierarchy sortable-th" data-sort-key="hierarchyLevel">Hierarchy Level<img class="sort-caret" src="assets/chevron-field-down.svg" alt="" /></th>
+          <th class="col-status sortable-th" data-sort-key="status">
             Status
+            <img class="sort-caret" src="assets/chevron-field-down.svg" alt="" />
             <span class="status-info-wrapper">
               <img class="status-info-icon" src="assets/icon-info.svg" alt="" />
               <div class="status-tooltip">
@@ -126,6 +134,7 @@
       </div>
       <div class="pagination-right" id="pagination-pages">
       </div>
+    </div>
     </div>
   </main>
 
@@ -233,6 +242,63 @@
     <div class="overlay-actions action-modal-actions">
       <button class="btn btn--secondary" type="button" id="action-modal-cancel">Cancel</button>
       <button class="btn btn--primary" type="button" id="action-modal-submit"></button>
+    </div>
+  </div>
+
+  <div class="overlay-shade" id="search-shade"></div>
+
+  <div class="overlay overlay--search" id="search-modal" role="dialog" aria-modal="true">
+    <div class="overlay-header">
+      <h2 class="overlay-title" id="search-modal-title">Benefit Search</h2>
+      <button class="overlay-close" type="button" id="search-modal-close-x">
+        <img class="overlay-close-x" src="assets/X.svg" alt="" width="15" height="15" />
+        <span class="overlay-close-label">Close</span>
+      </button>
+    </div>
+
+    <div class="search-modal-grid">
+      <div class="form-field">
+        <label class="form-field-label" for="search-internal-name">Benefit Internal Name</label>
+        <div class="form-field-box"><input class="field-input" type="text" id="search-internal-name" /></div>
+      </div>
+      <div class="form-field">
+        <label class="form-field-label" for="search-display-name">Benefit Display Name</label>
+        <div class="form-field-box"><input class="field-input" type="text" id="search-display-name" /></div>
+      </div>
+      <div class="form-field">
+        <label class="form-field-label" for="search-benefit-id">Benefit ID #</label>
+        <div class="form-field-box"><input class="field-input" type="text" id="search-benefit-id" /></div>
+      </div>
+
+      <div class="form-field form-field--chevron multiselect-field" id="search-card-types-field">
+        <label class="form-field-label">Card Types</label>
+        <div class="form-field-box multiselect-trigger" tabindex="0" id="search-card-types-trigger">All</div>
+        <div class="multiselect-panel" id="search-card-types-panel">
+          <div class="multiselect-options" id="search-card-types-options"></div>
+        </div>
+      </div>
+      <div class="form-field form-field--calendar">
+        <label class="form-field-label" for="search-start-date">Start Date</label>
+        <div class="form-field-box"><input class="field-input" type="date" id="search-start-date" /></div>
+      </div>
+      <div class="form-field form-field--calendar">
+        <label class="form-field-label" for="search-end-date">End Date</label>
+        <div class="form-field-box"><input class="field-input" type="date" id="search-end-date" /></div>
+      </div>
+
+      <div class="form-field form-field--chevron">
+        <label class="form-field-label" for="search-hierarchy-level">Hierarchy Level</label>
+        <div class="form-field-box"><select class="field-input" id="search-hierarchy-level"></select></div>
+      </div>
+      <div class="form-field form-field--chevron">
+        <label class="form-field-label" for="search-status">Approval Status</label>
+        <div class="form-field-box"><select class="field-input" id="search-status"></select></div>
+      </div>
+    </div>
+
+    <div class="overlay-actions">
+      <button class="btn btn--secondary" type="button" id="search-modal-cancel">Cancel</button>
+      <button class="btn btn--primary" type="button" id="search-modal-submit">Search</button>
     </div>
   </div>
 

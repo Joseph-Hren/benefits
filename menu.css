@@ -38,6 +38,23 @@
   border-bottom: 2px solid var(--border-component);
 }
 
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sort-caret {
+  width: 10px;
+  height: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+  opacity: 0.35;
+}
+
+.sort-caret--active {
+  opacity: 1;
+}
+
 .benefits-table .col-name { width: 15%; }
 .benefits-table .col-type { width: 14%; }
 .benefits-table .col-id { width: 7%; }
@@ -469,4 +486,62 @@
 
 .action-modal-actions {
   margin-top: 16px;
+}
+
+/* Benefit Search modal. Reuses the shared .form-field/.form-field-box/
+   .multiselect-* component from common.css, but always shows the chevron/
+   calendar indicator -- unlike the benefit page, this modal has no
+   view/edit-mode toggle to gate it behind. */
+
+/* .overlay's own overflow-y:auto (common.css) exists so a tall detail
+   overlay/action modal can scroll -- but it also clips any absolutely-
+   positioned dropdown inside it to the modal's own box, regardless of the
+   dropdown's z-index (an overflow ancestor always clips, z-index only
+   settles stacking among elements that aren't already clipped). This
+   modal's 8 short fields never need to scroll, so it's safe to let this
+   one modal's overflow be visible instead, so the Card Types dropdown can
+   extend past the modal's bottom edge uncut. */
+.overlay--search {
+  overflow: visible;
+}
+
+.search-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 24px;
+  margin-top: 24px;
+}
+
+#search-modal .form-field--chevron .form-field-box::after,
+#search-modal .form-field--calendar .form-field-box::after {
+  display: block;
+}
+
+#search-modal .form-field--chevron .multiselect-trigger {
+  padding-right: 34px;
+}
+
+#search-modal .form-field--chevron select.field-input {
+  padding-right: 26px;
+}
+
+#search-modal .form-field--calendar input[type="date"].field-input {
+  padding-right: 26px;
+}
+
+/* "No benefits found" empty state, shown in place of the table + pagination
+   when a search returns zero rows. */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 96px 0;
+}
+
+.empty-state-text {
+  font-size: 16px;
+  color: var(--text-subtle);
+  margin: 0;
 }
