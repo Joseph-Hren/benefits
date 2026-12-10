@@ -65,6 +65,11 @@
       </div>
     </div>
 
+    <div class="details-note" id="benefit-details-note" hidden>
+      <img class="details-note-icon" src="assets/icon-info.svg" alt="" />
+      <p>Only certain details can be changed on published benefits. To change dates, card types, costs or tiers, create a new version.</p>
+    </div>
+
     <div class="benefit-layout">
       <aside class="benefit-sidebar">
         <div class="sidebar-status-row">
@@ -74,6 +79,7 @@
             <span class="badge-label"></span>
           </span>
         </div>
+        <p class="revision-note" id="sidebar-revision-note" hidden></p>
         <div class="status-wizard" id="sidebar-wizard"></div>
 
         <div class="sidebar-bordered-block">
@@ -223,8 +229,8 @@
         <div class="form-field-box"><select class="field-input" id="new-tier-country"></select></div>
       </div>
       <div class="form-field form-field--chevron">
-        <label class="form-field-label">Currency*</label>
-        <div class="form-field-box"><select class="field-input" id="new-tier-currency"></select></div>
+        <label class="form-field-label">Currency* (set by country)</label>
+        <div class="form-field-box"><select class="field-input" id="new-tier-currency" disabled></select></div>
       </div>
       <div class="form-field">
         <label class="form-field-label">Spend Amount From*</label>
@@ -234,6 +240,7 @@
         <label class="form-field-label">Spend Amount To</label>
         <div class="form-field-box"><input class="field-input" type="text" id="new-tier-spend-to" /></div>
       </div>
+      <p class="new-tier-note" id="new-tier-note" role="status" hidden></p>
       <div class="form-field form-field--calendar">
         <label class="form-field-label">Start Date (MM/DD/YYYY)*</label>
         <div class="form-field-box"><input class="field-input" type="date" id="new-tier-start-date" /></div>

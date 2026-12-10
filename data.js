@@ -60,6 +60,7 @@ const BENEFIT_TYPE_CATEGORY = {
   "Rewards Program": "Rewards & Loyalty"
 };
 const CURRENCY_COUNTRY = { BRL: "Brazil", ARS: "Argentina", KYD: "Cayman Islands", GTQ: "Guatemala", MXN: "Mexico" };
+const COUNTRY_CURRENCY = { Brazil: "BRL", Argentina: "ARS", "Cayman Islands": "KYD", Guatemala: "GTQ", Mexico: "MXN" };
 const SUPPLIER_POOL = ["Bradesco Partner Network", "LatAm Benefits Group", "Collinson Group", "Assist Card International"];
 const BROKER_POOL = ["Bradesco Seguros", "Bradesco Corretora"];
 const SERVICE_PROVIDER_POOL = ["Collinson Group", "Assist Card International", "Bradesco Digital Services"];

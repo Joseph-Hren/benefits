@@ -115,6 +115,7 @@ function renderBenefitRows() {
     const status = STATUS_CONFIG[benefit.status];
     const row = document.createElement("tr");
     row.className = "benefit-row";
+    row.dataset.benefitId = benefit.benefitId;
 
     row.innerHTML = `
       <td>
@@ -317,7 +318,13 @@ function openOverlay(benefit) {
      decision -- a Rejected benefit's path forward is edit-and-resubmit,
      not re-deciding it from here, and Published/Saved Draft/Expired were
      never pending one in the first place. */
-  document.getElementById("overlay").classList.toggle("overlay--no-decision", benefit.status !== "pending-approval");
+  // A Published benefit with submitted "Edit details" changes is also
+  // awaiting a decision -- on the edits, not the benefit itself.
+  const revisionPending = !!(benefit.revision && benefit.revision.state === "pending");
+  document.getElementById("overlay").classList.toggle("overlay--no-decision", benefit.status !== "pending-approval" && !revisionPending);
+  const revisionNote = document.getElementById("overlay-revision-note");
+  revisionNote.textContent = revisionNoteText(benefit);
+  revisionNote.hidden = !benefit.revision;
 
   document.getElementById("detail-benefit-id").textContent = benefit.benefitId;
   /* effectiveStart/isCore (not startDate/coreOptional) are the fields every
@@ -356,6 +363,11 @@ function openOverlay(benefit) {
 
 function closeOverlay() {
   hideOverlayEl(document.getElementById("overlay-shade"), document.getElementById("overlay"));
+  if (pendingRowFlash) {
+    const { benefitId, variant } = pendingRowFlash;
+    pendingRowFlash = null;
+    flashElement(document.querySelector(`.benefit-row[data-benefit-id="${CSS.escape(benefitId)}"]`), variant);
+  }
 }
 
 function switchOverlayTab(tabName, animate = true) {
@@ -423,7 +435,7 @@ function initOverlayControls() {
    #action-modal z-index in menu.css. */
 const ACTION_MODAL_CONFIG = {
   approve: { icon: "assets/icon-check.svg", title: "Approve benefit", label: "Enter optional comment, 400 characters max", required: false, submitLabel: "Approve" },
-  reject: { icon: "assets/icon-warning.svg", title: "Reject benefit", label: "Enter optional comment, 400 characters max", required: false, submitLabel: "Reject" },
+  reject: { icon: "assets/icon-warning.svg", title: "Reject benefit", label: "Enter reason for rejecting, 400 characters max *", required: true, errorMessage: "Must enter a reason for rejecting", submitLabel: "Reject" },
   comment: { icon: "", title: "Add comment", label: "Enter comment, 400 characters max *", required: true, submitLabel: "Add Comment" }
 };
 
@@ -472,7 +484,7 @@ function submitActionModal() {
   const text = textarea.value.trim();
 
   if (config.required && !text) {
-    markActionModalError("Must enter a comment");
+    markActionModalError(config.errorMessage || "Must enter a comment");
     return;
   }
   if (!currentOverlayBenefit) {
@@ -483,8 +495,19 @@ function submitActionModal() {
   const updated = JSON.parse(JSON.stringify(currentOverlayBenefit));
   const today = getBusinessToday();
 
+  const isRevision = !!(updated.revision && updated.revision.state === "pending");
   let historyText;
-  if (actionModalMode === "approve") {
+  if (isRevision && actionModalMode === "approve") {
+    historyText = "Edits approved by Visa Admin UI";
+    delete updated.revision; // edits are now the live version
+  } else if (isRevision && actionModalMode === "reject") {
+    historyText = "Edits rejected by Visa Admin UI";
+    // Put the live version back, keeping the history trail.
+    const live = updated.revision.live;
+    const history = updated.history;
+    Object.keys(updated).forEach((k) => delete updated[k]);
+    Object.assign(updated, live, { history, pageSaved: true });
+  } else if (actionModalMode === "approve") {
     historyText = "Approved by Visa Admin UI";
     updated.status = "published";
   } else if (actionModalMode === "reject") {
@@ -503,10 +526,28 @@ function submitActionModal() {
   saveBenefitOverride(updated);
   currentOverlayBenefit = updated;
 
+  const mode = actionModalMode; // closeActionModal() clears actionModalMode
   closeActionModal();
   openOverlay(updated);
   renderBenefitRows();
+
+  // Feedback: toast colour follows the new status (green = Published,
+  // amber = Rejected). The badge flashes now; the row is behind the
+  // overlay's shade, so it flashes when the overlay closes.
+  if (mode === "approve" || mode === "reject") {
+    const variant = mode === "approve" ? "success" : "warning";
+    const message = isRevision
+      ? (mode === "approve" ? "Edits approved and published." : "Edits rejected. The published version is unchanged.")
+      : (mode === "approve" ? "Benefit approved and published." : "Benefit rejected.");
+    showStatusToast(message, { variant });
+    flashElement(document.getElementById("overlay-status-badge"), variant);
+    pendingRowFlash = { benefitId: updated.benefitId, variant };
+  } else {
+    showStatusToast("Comment added.");
+  }
 }
+
+let pendingRowFlash = null;
 
 function initActionModalControls() {
   document.getElementById("action-modal-cancel").addEventListener("click", closeActionModal);

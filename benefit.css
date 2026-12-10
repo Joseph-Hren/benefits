@@ -832,3 +832,98 @@
   color: var(--text-inky);
   margin: 0;
 }
+
+/* Remove [language] -- left edge of the empty column-2 cell in the first row,
+   bottom-aligned with the language select's box. */
+.language-remove-btn {
+  grid-column: 2;
+  justify-self: start;
+  align-self: end;
+  height: 38px;
+}
+
+
+/* Edit details (Published): no Edit button on Expired; locked sections keep
+   their view-mode look, so only unlocked sections show chevrons/calendars. */
+.benefit-page--expired .benefit-edit-btn,
+.benefit-page--details .add-redemption-link-btn,
+.benefit-page--details .add-new-card-value-btn {
+  display: none;
+}
+
+.benefit-page--details .form-field--chevron .form-field-box::after,
+.benefit-page--details .form-field--calendar .form-field-box::after {
+  display: none;
+}
+
+.benefit-page--details :is(#section-non-effective-dated-changes, #language-panels) .form-field--chevron .form-field-box::after {
+  display: block;
+}
+
+/* Note shown under the page title in Edit details mode. Same light grey
+   and border as the page's other grouped content. */
+.details-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  background: var(--background-light);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-inky);
+}
+
+.details-note[hidden] {
+  display: none;
+}
+
+.details-note p {
+  margin: 0;
+}
+
+.details-note-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Edit details: locked fields get the light grey fill so they read as
+   not editable next to the white, editable ones. */
+.benefit-page--details .form-field-box:not(:has(.field-input, .multiselect-trigger)) {
+  background: var(--background-light);
+}
+
+/* Add New Tier: currency is set by the country, so it reads as locked. */
+#new-tier-currency:disabled {
+  background: var(--background-light);
+  color: var(--text-inky);
+  opacity: 1;
+}
+.form-field-box:has(#new-tier-currency)::after {
+  display: none !important;
+}
+.form-field-box:has(#new-tier-currency) {
+  background: var(--background-light);
+}
+
+/* Note when a new tier will cap the uncapped tier below it. */
+.new-tier-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--background-light);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-inky);
+}
+.new-tier-note[hidden] {
+  display: none;
+}
+
+/* A tier row named in a Submit error. */
+.tier-row--error td {
+  background: var(--red-background);
+}

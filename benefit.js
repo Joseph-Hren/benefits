@@ -4,6 +4,19 @@
 
 let currentBenefit = null;
 let currentIsEditMode = false;
+let currentDetailsOnly = false; // "Edit details" on a Published benefit: only wording, notes, languages, documents unlock
+let liveSnapshot = null;        // the published version as it was before Edit details, kept until edits are approved
+
+/* Fields "Edit details" may change on a Published benefit. Anything that
+   affects who qualifies, what they get or what it costs stays locked --
+   those changes need a new version. */
+const DETAILS_EDITABLE_PATHS = ["internalName", "displayName", "shortDescription", "longDescription", "nonEffectiveDatedChanges", "additionalLanguages", "attachments", "videoUrl"];
+
+function isFieldEditable(bindPath) {
+  if (!currentIsEditMode) return false;
+  if (!currentDetailsOnly) return true;
+  return !!bindPath && DETAILS_EDITABLE_PATHS.some((p) => bindPath === p || bindPath.startsWith(p + "."));
+}
 let openMultiselectBindPath = null; // which multiselect panel (if any) should stay open across re-renders
 let pendingTierContext = null; // { groupPath, coverageIndex } while the Add New Tier overlay is open
 let submitValidationActive = false; // true after a failed Submit, until a clean one -- keeps errors live-updating as fields are fixed
@@ -51,7 +64,7 @@ function fromIsoDate(yyyymmdd) {
    (edit mode). bindPath is resolved against currentBenefit by the delegated
    input/change handlers below. */
 function renderFieldValue(value, bindPath, controlType = "text", options = null) {
-  if (!currentIsEditMode) return escapeHtml(value);
+  if (!isFieldEditable(bindPath)) return escapeHtml(value);
 
   if (controlType === "select") {
     const optionList = options ? options.slice() : [];
@@ -95,7 +108,7 @@ function renderMultiSelect(bindPath, allOptions, selectedValues) {
   // function's own output. Multiselects build their own box only in edit
   // mode (the trigger + panel below), so the view-mode branch needs to wrap
   // itself in the same box class to match every other field's appearance.
-  if (!currentIsEditMode) return `<div class="form-field-box">${escapeHtml(displayValue)}</div>`;
+  if (!isFieldEditable(bindPath)) return `<div class="form-field-box">${escapeHtml(displayValue)}</div>`;
 
   const allSelected = selectedValues.length === allOptions.length;
   const noneSelected = selectedValues.length === 0;
@@ -147,7 +160,7 @@ function renderCardBudgetGroups(groups, isEditMode = false) {
         .map((tier, tierIndex) => {
           const tierPath = `${groupPath}.qualification.tiers.${tierIndex}`;
           return `
-          <tr>
+          <tr data-tier-row="${tierPath}">
             <td>${renderFieldValue(tier.tierId, `${tierPath}.tierId`)}</td>
             <td>${renderFieldValue(tier.description, `${tierPath}.description`)}</td>
             <td>${renderFieldValue(tier.country, `${tierPath}.country`)}</td>
@@ -449,7 +462,8 @@ function renderLanguagePanels(languages, isEditMode = false) {
       return `
       <div class="language-panel${index === activeLanguageIndex ? " language-panel--active" : ""}" data-language-panel="${index}">
         <div class="basics-grid">
-          ${formField("Select Optional Language " + (index + 1), lang.language, "", "chevron", `${langPath}.language`, ADDITIONAL_LANGUAGE_OPTIONS)}
+          ${formField("Select Optional Language " + (index + 1), lang.language, "", "chevron", `${langPath}.language`, ADDITIONAL_LANGUAGE_OPTIONS.filter((opt) => !languages.some((other, j) => j !== index && other.language === opt)))}
+          ${isEditMode && lang.language ? `<button class="btn btn--secondary btn--small language-remove-btn" type="button" data-action="remove-language" data-index="${index}">Remove ${escapeHtml(lang.language)}</button>` : ""}
           ${formField("Benefit Name", lang.benefitName, "form-field--new-row", "plain", `${langPath}.benefitName`)}
           ${formField("Benefit Short Description", lang.shortDescription, "form-field--span-2", "plain", `${langPath}.shortDescription`)}
           ${formField("Benefit Long Description", lang.longDescription, "form-field--span-2", "plain", `${langPath}.longDescription`)}
@@ -461,6 +475,37 @@ function renderLanguagePanels(languages, isEditMode = false) {
     `;
     })
     .join("");
+}
+
+// Remove / Undo for Additional Language Support. Optional Language 1 always
+// exists, so removing the only language resets it to a blank slot; removing
+// Language 1 while Language 2 exists moves Language 2 up.
+let lastRemovedLanguage = null;
+
+function blankLanguage() {
+  return { language: "", benefitName: "", shortDescription: "", longDescription: "", benefitCategory: "", documents: [] };
+}
+
+function removeLanguage(index) {
+  const langs = currentBenefit.additionalLanguages;
+  const [removed] = langs.splice(index, 1);
+  if (!langs.length) langs.push(blankLanguage());
+  lastRemovedLanguage = { lang: removed, index };
+  activeLanguageIndex = 0;
+  showStatusToast(`${removed.language} removed.`, { onUndo: undoRemoveLanguage });
+  scheduleRerender();
+}
+
+function undoRemoveLanguage() {
+  if (!lastRemovedLanguage) return;
+  const langs = currentBenefit.additionalLanguages;
+  for (let i = langs.length - 1; i >= 0; i--) if (!langs[i].language) langs.splice(i, 1);
+  const at = Math.min(lastRemovedLanguage.index, langs.length);
+  langs.splice(at, 0, lastRemovedLanguage.lang);
+  activeLanguageIndex = at;
+  lastRemovedLanguage = null;
+  hideStatusToast();
+  scheduleRerender();
 }
 
 function renderRedemptionLinks(links, isEditMode = false) {
@@ -479,9 +524,26 @@ function renderBenefitPage(benefit) {
   syncLanguageDocuments(benefit);
   const status = STATUS_CONFIG[benefit.status];
   currentIsEditMode = benefit.status === "unsaved-draft" || benefit.status === "saved-draft" || manualEditOverride;
+  currentDetailsOnly = currentIsEditMode && benefit.status === "published";
   const isEditMode = currentIsEditMode;
+  // Locked sections (card types, budgets, tiers, redemption links, Basics
+  // checkboxes) render as view-only under Edit details.
+  const isFullEdit = isEditMode && !currentDetailsOnly;
 
   document.body.classList.toggle("benefit-page--edit", isEditMode);
+  document.body.classList.toggle("benefit-page--details", currentDetailsOnly);
+  document.body.classList.toggle("benefit-page--expired", benefit.status === "expired");
+  document.getElementById("benefit-details-note").hidden = !currentDetailsOnly;
+  // Published: Edit only unlocks details, and Duplicate is how a new version starts.
+  document.querySelectorAll(".benefit-edit-btn").forEach((btn) => {
+    btn.textContent = benefit.status === "published" ? "Edit details" : "Edit";
+  });
+  ["benefit-duplicate-top", "benefit-duplicate-footer"].forEach((id) => {
+    document.getElementById(id).textContent = benefit.status === "published" ? "Create New Version" : "Duplicate";
+  });
+  const revisionNote = document.getElementById("sidebar-revision-note");
+  revisionNote.textContent = revisionNoteText(benefit);
+  revisionNote.hidden = !benefit.revision;
   // Create Extension is not available on a grandchild (Ext Lvl 2) -- there's
   // no level after it to create.
   document.body.classList.toggle("benefit-page--no-extension", benefit.hierarchyLevel === "Ext Lvl 2");
@@ -502,9 +564,9 @@ function renderBenefitPage(benefit) {
   document.getElementById("sidebar-related-title").textContent = `Related Benefits: ${related.count}`;
   document.getElementById("sidebar-related-benefits").innerHTML = related.html;
 
-  document.getElementById("basics-vces").disabled = !isEditMode;
-  document.getElementById("basics-issuer-sourced").disabled = !isEditMode;
-  document.getElementById("basics-insurance").disabled = !isEditMode;
+  document.getElementById("basics-vces").disabled = !isFullEdit;
+  document.getElementById("basics-issuer-sourced").disabled = !isFullEdit;
+  document.getElementById("basics-insurance").disabled = !isFullEdit;
 
   document.getElementById("basics-internal-name").innerHTML = renderFieldValue(benefit.internalName, "internalName");
   document.getElementById("basics-short-description").innerHTML = renderFieldValue(benefit.shortDescription, "shortDescription", "textarea");
@@ -534,13 +596,13 @@ function renderBenefitPage(benefit) {
   document.getElementById("basics-funded-by").innerHTML = renderFieldValue(benefit.fundedBy, "fundedBy", "select", FUNDING_ENTITY_OPTIONS);
   document.getElementById("basics-core-optional").innerHTML = renderFieldValue(benefit.coreOptional, "coreOptional", "select", CORE_OPTIONAL_OPTIONS);
 
-  document.getElementById("redemption-links-list").innerHTML = renderRedemptionLinks(benefit.redemptionLinks, isEditMode);
+  document.getElementById("redemption-links-list").innerHTML = renderRedemptionLinks(benefit.redemptionLinks, isFullEdit);
 
   document.getElementById("basics-as-of-date").textContent = benefit.asOfDate;
   const currentVersionNumber = (benefit.versions.find((v) => v.current) || benefit.versions[0]).version;
   document.getElementById("basics-version").textContent = currentVersionNumber;
 
-  document.getElementById("card-budget-groups").innerHTML = renderCardBudgetGroups(benefit.cardBudgetGroups, isEditMode);
+  document.getElementById("card-budget-groups").innerHTML = renderCardBudgetGroups(benefit.cardBudgetGroups, isFullEdit);
 
   document.getElementById("sidebar-nav-groups").innerHTML = benefit.cardBudgetGroups.map((_, groupIndex) => `
     <a class="sidebar-nav-item sidebar-nav-item--sub" href="#section-card-budget-group-${groupIndex}" data-section="card-budget-group-${groupIndex}">
@@ -594,15 +656,41 @@ function animateScrollTo(targetY, duration) {
 /* Persist currentBenefit into the shared store + sessionStorage's active
    pointer, then re-render. Shared by Save Draft and Submit. */
 function persistCurrentBenefit(nextStatus) {
+  if (currentDetailsOnly) {
+    // Edit details: the benefit stays Published and live. The edits ride
+    // along as a revision until an admin approves (keep) or rejects
+    // (restore the live copy) them from the menu overlay.
+    currentBenefit.revision = {
+      state: nextStatus === "pending-approval" ? "pending" : "draft",
+      live: (currentBenefit.revision && currentBenefit.revision.live) || liveSnapshot
+    };
+    if (nextStatus === "pending-approval") manualEditOverride = false; // Submit returns to view mode; Save Draft keeps editing
+    saveBenefitOverrideOrCreated();
+    scheduleRerender();
+    return;
+  }
   currentBenefit.status = nextStatus;
   // Once a save actually lands, drop the manual override and let edit mode
   // go back to being purely status-derived -- otherwise Submitting a
   // Published benefit into Pending Approval would leave the page stuck in
   // edit mode instead of defaulting back to view-only, as spec'd.
   manualEditOverride = false;
-  saveCreatedBenefit(currentBenefit);
-  sessionStorage.setItem("activeBenefit", JSON.stringify(currentBenefit));
+  // New benefits (New Benefit / Create Extension) already live in the
+  // created store from the moment they're made; anything else came from
+  // data.js and is saved as an override instead. pageSaved tells
+  // deriveFullBenefitPage not to rebuild the page from overlay data.
+  saveBenefitOverrideOrCreated();
   scheduleRerender();
+}
+
+function saveBenefitOverrideOrCreated() {
+  if (getCreatedBenefits().some((b) => b.benefitId === currentBenefit.benefitId)) {
+    saveCreatedBenefit(currentBenefit);
+  } else {
+    currentBenefit.pageSaved = true;
+    saveBenefitOverride(currentBenefit);
+  }
+  sessionStorage.setItem("activeBenefit", JSON.stringify(currentBenefit));
 }
 
 /* Re-rendering replaces the DOM subtree of whichever element the current
@@ -714,24 +802,31 @@ function markFieldError(bindPath, message) {
 const NEW_TIER_FIELD_MESSAGES = {
   "new-tier-description": "Must enter a Tier Description",
   "new-tier-country": "Must select a Country",
-  "new-tier-currency": "Must select a Currency",
+  "new-tier-currency": "Select a Country to set the Currency",
   "new-tier-spend-from": "Must enter a Spend Amount From",
   "new-tier-start-date": "Must select a Start Date",
   "new-tier-end-date": "Must select an End Date"
 };
 
 function openNewTierOverlay(groupPath, coverageIndex) {
-  populateNewTierSelectOnce("new-tier-country", COUNTRY_OPTIONS);
   populateNewTierSelectOnce("new-tier-currency", CURRENCY_OPTIONS);
 
-  NEW_TIER_REQUIRED_FIELDS.forEach((id) => {
+  // Tiers can only be added for countries the benefit is offered in (Basics).
+  const countries = currentBenefit.countries || [];
+  const countrySelect = document.getElementById("new-tier-country");
+  countrySelect.innerHTML = `<option value="" disabled selected>Select...</option>` +
+    countries.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+  NEW_TIER_REQUIRED_FIELDS.concat("new-tier-spend-to").forEach((id) => {
     const el = document.getElementById(id);
     el.value = "";
     clearFieldErrorEl(el);
   });
-  document.getElementById("new-tier-spend-to").value = "";
 
   pendingTierContext = { groupPath, coverageIndex };
+  if (countries.length === 1) countrySelect.value = countries[0];
+  applyNewTierCountry();
+  if (countries.length === 0) markFieldErrorEl(countrySelect, "Select at least one country in Basics before adding tiers");
   showOverlayEl(document.getElementById("new-tier-shade"), document.getElementById("new-tier-overlay"));
 }
 
@@ -756,6 +851,133 @@ function generateRandomTierId() {
   return String(Math.floor(100 + Math.random() * 900));
 }
 
+/* ---- Tier ladder rules ----
+   Each country in a group is its own ladder (one currency per country).
+   A ladder runs in order with no overlaps and no gaps between tiers; the
+   first tier may start above 0.00 (a minimum-spend hurdle). Only the top
+   tier may be uncapped. New tiers always go on top of their ladder. */
+const toAmount = (v) => {
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim();
+  if (!s || s === "-") return null;
+  const n = parseFloat(s.replace(/[^0-9.\-]/g, ""));
+  return Number.isNaN(n) ? NaN : n;
+};
+const formatPlain = (n) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const round2 = (n) => Math.round(n * 100) / 100;
+
+function ladderFor(group, country) {
+  return group.qualification.tiers
+    .filter((t) => t.country === country)
+    .map((t) => ({ tier: t, from: toAmount(t.spendFrom), to: toAmount(t.spendTo) }))
+    .sort((a, b) => a.from - b.from);
+}
+
+function tierName(t) { return t.description || `Tier ${t.tierId}`; }
+
+function checkNewTier(group, country, fromRaw, toRaw) {
+  const errors = [];
+  const from = toAmount(fromRaw);
+  const to = toAmount(toRaw);
+  const currency = COUNTRY_CURRENCY[country] || "";
+  const money = (n) => `${currency} ${formatPlain(n)}`;
+  if (Number.isNaN(from) || from < 0) errors.push({ field: "new-tier-spend-from", message: "Must enter an amount of 0.00 or more" });
+  if (Number.isNaN(to)) errors.push({ field: "new-tier-spend-to", message: "Must enter an amount, or leave blank for no upper limit" });
+  if (errors.length) return { errors };
+  if (to !== null && to <= from) errors.push({ field: "new-tier-spend-to", message: "Spend To must be higher than Spend From" });
+
+  const ladder = ladderFor(group, country);
+  const top = ladder[ladder.length - 1];
+  let capTier = null, capAt = null;
+  if (top) {
+    if (top.to === null) {
+      if (from <= top.from) {
+        errors.push({ field: "new-tier-spend-from", message: `Must start above ${tierName(top.tier)}, which starts at ${money(top.from)}` });
+      } else {
+        capTier = top.tier; capAt = round2(from - 0.01);
+      }
+    } else {
+      const expected = round2(top.to + 0.01);
+      if (from < expected) {
+        errors.push({ field: "new-tier-spend-from", message: `Must start above ${tierName(top.tier)}, which runs to ${money(top.to)}. Spend From must be ${money(expected)}` });
+      } else if (from > expected) {
+        errors.push({ field: "new-tier-spend-from", message: `Leaves ${money(expected)} – ${money(round2(from - 0.01))} uncovered after ${tierName(top.tier)}. Spend From must be ${money(expected)}` });
+      }
+    }
+  }
+  return { errors, capTier, capAt };
+}
+
+/* Page Submit: re-check every ladder (tier amounts can also be typed into
+   the table directly) and every tier's country against Basics. */
+function tierLadderErrors(group, groupPath, countries) {
+  const errors = [];
+  const byCountry = {};
+  group.qualification.tiers.forEach((t, i) => (byCountry[t.country] = byCountry[t.country] || []).push({ t, i }));
+  Object.entries(byCountry).forEach(([country, rows]) => {
+    const rowKey = (i) => `${groupPath}.qualification.tiers.${i}`;
+    if (!countries.includes(country)) {
+      rows.forEach(({ i }) => errors.push({ groupPath, tierRow: rowKey(i), message: `${country} has tiers, but ${country} isn't selected in Basics` }));
+      return;
+    }
+    const ladder = rows.map(({ t, i }) => ({ t, i, from: toAmount(t.spendFrom), to: toAmount(t.spendTo) })).sort((a, b) => a.from - b.from);
+    const money = (n) => `${COUNTRY_CURRENCY[country] || ""} ${formatPlain(n)}`;
+    ladder.forEach((r, k) => {
+      if (r.to !== null && r.to <= r.from) errors.push({ groupPath, tierRow: rowKey(r.i), message: `${tierName(r.t)}: Spend To must be higher than Spend From` });
+      if (r.to === null && k < ladder.length - 1) errors.push({ groupPath, tierRow: rowKey(r.i), message: `${tierName(r.t)} has no upper limit, but ${tierName(ladder[k + 1].t)} starts above it` });
+      if (k > 0) {
+        const p = ladder[k - 1];
+        if (p.to === null) return;
+        const expected = round2(p.to + 0.01);
+        if (r.from < expected) errors.push({ groupPath, tierRow: rowKey(r.i), message: `${tierName(r.t)} overlaps ${tierName(p.t)}. It must start at ${money(expected)}` });
+        else if (r.from > expected) errors.push({ groupPath, tierRow: rowKey(r.i), message: `Gap between ${tierName(p.t)} and ${tierName(r.t)}: ${money(expected)} – ${money(round2(r.from - 0.01))} isn't covered` });
+      }
+    });
+  });
+  return errors;
+}
+
+/* Keeps tiers (and their parallel Coverage blocks) ordered by country,
+   then amount, so each country's ladder reads top to bottom. */
+function sortTiers(group) {
+  const { tiers, coverage } = group.qualification;
+  const rows = tiers.map((t, i) => ({ t, c: coverage[i] }));
+  rows.sort((a, b) => a.t.country.localeCompare(b.t.country) || toAmount(a.t.spendFrom) - toAmount(b.t.spendFrom));
+  group.qualification.tiers = rows.map((r) => r.t);
+  if (coverage.length === tiers.length) group.qualification.coverage = rows.map((r) => r.c);
+}
+
+/* Country change in the Add New Tier form: lock the currency to that
+   country's, pre-fill Spend From from the top of its ladder, refresh note. */
+function applyNewTierCountry() {
+  const country = document.getElementById("new-tier-country").value;
+  const currencyEl = document.getElementById("new-tier-currency");
+  const fromEl = document.getElementById("new-tier-spend-from");
+  currencyEl.value = COUNTRY_CURRENCY[country] || "";
+  if (currencyEl.value) clearFieldErrorEl(currencyEl);
+  if (country && pendingTierContext) {
+    const ladder = ladderFor(getPath(currentBenefit, pendingTierContext.groupPath), country);
+    const top = ladder[ladder.length - 1];
+    fromEl.value = !top ? "0.00" : top.to === null ? "" : formatPlain(round2(top.to + 0.01));
+    clearFieldErrorEl(fromEl);
+  }
+  updateNewTierNote();
+}
+
+function updateNewTierNote() {
+  const note = document.getElementById("new-tier-note");
+  const country = document.getElementById("new-tier-country").value;
+  note.hidden = true;
+  if (!country || !pendingTierContext) return;
+  const group = getPath(currentBenefit, pendingTierContext.groupPath);
+  const top = ladderFor(group, country).slice(-1)[0];
+  if (!top || top.to !== null) return;
+  const from = toAmount(document.getElementById("new-tier-spend-from").value);
+  if (from === null || Number.isNaN(from) || from <= top.from) return;
+  note.textContent = `${tierName(top.tier)} has no upper limit. It will now end at ${COUNTRY_CURRENCY[country]} ${formatPlain(round2(from - 0.01))}.`;
+  note.hidden = false;
+}
+
 function submitNewTier() {
   const values = {};
   let hasError = false;
@@ -776,12 +998,21 @@ function submitNewTier() {
   const currency = values["new-tier-currency"];
 
   const group = getPath(currentBenefit, pendingTierContext.groupPath);
+  const check = checkNewTier(group, values["new-tier-country"], values["new-tier-spend-from"], spendToRaw);
+  if (check.errors.length) {
+    check.errors.forEach(({ field, message }) => markFieldErrorEl(document.getElementById(field), message));
+    return;
+  }
+  // Adding above an uncapped tier caps it just below the new tier's start
+  // (the form showed this in a note before Add was clicked).
+  if (check.capTier) check.capTier.spendTo = formatMoney(currency, check.capAt);
+
   group.qualification.tiers.push({
     tierId: generateRandomTierId(),
     description: values["new-tier-description"],
     country: values["new-tier-country"],
-    spendFrom: `${values["new-tier-spend-from"]} ${currency}`,
-    spendTo: spendToRaw ? `${spendToRaw} ${currency}` : "-",
+    spendFrom: formatMoney(currency, values["new-tier-spend-from"]),
+    spendTo: spendToRaw ? formatMoney(currency, spendToRaw) : "-",
     startDate: fromIsoDate(values["new-tier-start-date"]),
     endDate: fromIsoDate(values["new-tier-end-date"])
   });
@@ -789,6 +1020,7 @@ function submitNewTier() {
   const coverage = group.qualification.coverage[pendingTierContext.coverageIndex];
   coverage.tierLabel = values["new-tier-description"];
   coverage.isCustomTier = true;
+  sortTiers(group);
 
   pendingTierContext = null;
   closeNewTierOverlay();
@@ -863,6 +1095,8 @@ function validateBenefitPage() {
 
     if (!group.qualification.tiers || group.qualification.tiers.length === 0) {
       errors.push({ groupPath, message: "At least one Tier is required" });
+    } else {
+      errors.push(...tierLadderErrors(group, groupPath, currentBenefit.countries || []));
     }
 
     group.qualification.coverage.forEach((cov, ki) => {
@@ -895,6 +1129,7 @@ function clearAllValidationErrors() {
   document.querySelectorAll("#view-benefit-page .field-error-text").forEach((el) => el.remove());
   document.querySelectorAll("[data-qualification-error]").forEach((el) => { el.innerHTML = ""; });
   document.querySelectorAll(".attachment-tile--error").forEach((el) => el.classList.remove("attachment-tile--error"));
+  document.querySelectorAll(".tier-row--error").forEach((el) => el.classList.remove("tier-row--error"));
 }
 
 function updateErrorToast(count) {
@@ -902,7 +1137,7 @@ function updateErrorToast(count) {
   const msg = document.getElementById("benefit-error-toast-message");
   if (!toast || !msg) return;
   if (count > 0) {
-    msg.textContent = `Please complete ${count} required field${count === 1 ? "" : "s"} before submitting.`;
+    msg.textContent = `Please fix ${count} issue${count === 1 ? "" : "s"} before submitting.`;
     toast.classList.add("error-toast--visible");
   } else {
     toast.classList.remove("error-toast--visible");
@@ -925,8 +1160,12 @@ function applyValidationErrors(errors, scrollToFirst) {
     } else if (err.groupPath) {
       const slot = document.querySelector(`[data-qualification-error="${err.groupPath}"]`);
       if (slot) {
-        slot.innerHTML = `<p class="field-error-text">${escapeHtml(err.message)}</p>`;
+        slot.insertAdjacentHTML("beforeend", `<p class="field-error-text">${escapeHtml(err.message)}</p>`);
         wrapper = slot;
+      }
+      if (err.tierRow) {
+        const row = document.querySelector(`[data-tier-row="${err.tierRow}"]`);
+        if (row) row.classList.add("tier-row--error");
       }
     } else if (err.tileKey) {
       const tile = document.querySelector(`[data-tile-key="${err.tileKey}"]`);
@@ -965,12 +1204,20 @@ function initBenefitPageControls() {
   document.querySelectorAll(".benefit-edit-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       manualEditOverride = true;
+      if (currentBenefit.status === "published" && !currentBenefit.revision) {
+        const { revision, ...live } = currentBenefit;
+        liveSnapshot = JSON.parse(JSON.stringify(live));
+      }
       scheduleRerender();
     });
   });
 
   document.querySelectorAll(".benefit-save-draft-btn").forEach((btn) => {
-    btn.addEventListener("click", () => persistCurrentBenefit("saved-draft"));
+    btn.addEventListener("click", () => {
+      persistCurrentBenefit("saved-draft");
+      const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      showStatusToast(`Draft saved at ${time}.`);
+    });
   });
   document.querySelectorAll(".benefit-submit-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -983,7 +1230,12 @@ function initBenefitPageControls() {
       submitValidationActive = false;
       clearAllValidationErrors();
       updateErrorToast(0);
+      const wasDetails = currentDetailsOnly;
       persistCurrentBenefit("pending-approval");
+      const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      showStatusToast(wasDetails
+        ? `Edits submitted for approval at ${time}. The published version stays live until they're approved.`
+        : `Submitted for approval at ${time}.`);
     });
   });
 
@@ -1006,6 +1258,8 @@ function initBenefitPageControls() {
     if (event.target.value) clearFieldErrorEl(event.target);
   };
   document.querySelector(".new-tier-form").addEventListener("input", newTierClearHandler);
+  document.getElementById("new-tier-country").addEventListener("change", applyNewTierCountry);
+  document.getElementById("new-tier-spend-from").addEventListener("input", updateNewTierNote);
   document.querySelector(".new-tier-form").addEventListener("change", newTierClearHandler);
 
   // Upload document overlay -- also a sibling of #view-benefit-page. The X
@@ -1171,6 +1425,8 @@ function initBenefitPageControls() {
       });
       activeLanguageIndex = currentBenefit.additionalLanguages.length - 1;
       scheduleRerender();
+    } else if (action === "remove-language") {
+      removeLanguage(Number(actionEl.dataset.index));
     } else if (action === "clear-document") {
       // Blanks the filename rather than removing the entry -- the category
       // slot stays in place so it can be re-uploaded later, and so it keeps

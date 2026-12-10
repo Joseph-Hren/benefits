@@ -430,8 +430,9 @@ Create a blank benefit page. When the user clicks the “New benefit” button i
 
 ## Session 5
 
-Create unique benefits for each row of the benefits menu. Each benefit will have a unique data set. Create three pages of unique benefits (30 unique benefit data sets total). 
-The benefit menu pagination will display 9 total pages. For pages 1, 4, 7: Use the same set of 10 unique benefits. For pages 2, 5, 8: Use the same set of 10 unique benefits. For pages 3, 6, 9: Use the same set of 10 unique benefits. This gives the illusion to the viewer of 90 unique benefits. This is acceptable for the purposes of this prototype. 
+Create unique benefits for each row of the benefits menu. Each benefit will have a unique data set. Create nine sets of 10 unique benefits (90 unique benefit data sets total), stored in data.js as BENEFIT_SET_A1–A3, B1–B3, C1–C3 and combined in BENEFIT_ROW_SETS.
+The benefit menu pagination will display 9 total pages at 10 rows per page, one set per page, with no repeated benefits. Each set carries only the fields the menu table shows; remaining overlay fields fall back to PLACEHOLDER_BENEFIT until Session 6.
+The menu also supports column sorting (click any header) and a Benefit Search modal that filters the table, with a Clear search button and a "No benefits found" empty state. 
 In this session, DO NOT create benefit pages for each of the unique benefit data sets yet. DO NOT update the benefit overlay. Only update the menu. 
 
 

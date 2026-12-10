@@ -158,6 +158,14 @@ function applyBenefitOverride(benefit) {
    flagship (already real) and for a blank New Benefit (empty
    productGroups -- nothing to derive from, and BLANK_BENEFIT's own empty
    shape is already correct). */
+/* Money in one format everywhere: "BRL 2,500.00". Accepts a number or a
+   typed string ("2500", "2,500.5"); anything unreadable is left as typed. */
+function formatMoney(currency, amount) {
+  const n = typeof amount === "number" ? amount : parseFloat(String(amount).replace(/,/g, ""));
+  if (Number.isNaN(n)) return `${currency} ${amount}`;
+  return `${currency} ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 function deriveCardBudgetGroups(benefit) {
   const sample = benefit.productGroups[0];
   const [, amount, currency] = sample.cost.match(/^([\d,]+\.\d{2}) ([A-Z]{3})$/);
@@ -166,8 +174,10 @@ function deriveCardBudgetGroups(benefit) {
   const tierNames = sample.coverage.split(",").map((s) => s.trim());
   const tiers = tierIds.map((tierId, i) => ({
     tierId, description: tierNames[i] || tierNames[0], country,
-    spendFrom: `${currency} 0.00`,
-    spendTo: i === tierIds.length - 1 ? "-" : `${currency} ${((i + 1) * 1000).toFixed(2)}`,
+    // Each tier starts 0.01 above the previous tier's Spend To, so the
+    // ranges run in order with no overlaps and no gaps.
+    spendFrom: formatMoney(currency, i === 0 ? 0 : i * 1000 + 0.01),
+    spendTo: i === tierIds.length - 1 ? "-" : formatMoney(currency, (i + 1) * 1000),
     startDate: benefit.effectiveStart, endDate: benefit.effectiveEnd
   }));
   const coverage = tiers.map((t) => ({
@@ -183,7 +193,7 @@ function deriveCardBudgetGroups(benefit) {
 }
 
 function deriveFullBenefitPage(benefit) {
-  if (benefit.benefitId === PLACEHOLDER_BENEFIT.benefitId || !benefit.productGroups || !benefit.productGroups.length) {
+  if (benefit.pageSaved || benefit.benefitId === PLACEHOLDER_BENEFIT.benefitId || !benefit.productGroups || !benefit.productGroups.length) {
     return benefit;
   }
   const idNum = Number(benefit.benefitId);
@@ -375,3 +385,74 @@ document.addEventListener("DOMContentLoaded", () => {
   updateTopnavDateTime();
   setInterval(updateTopnavDateTime, 30000);
 });
+
+/* Status toast, shared by the benefit page and the menu overlay. Slides
+   down from the top, holds 4s, slides back up; the timer pauses while the
+   pointer is over it or focus is inside it, so there's time to reach Undo.
+   variant: "success" (green) or "warning" (amber). Markup is created on
+   first use so neither page needs to carry it. */
+let statusToastTimer = null;
+let statusToastUndo = null;
+
+function getStatusToast() {
+  let toast = document.getElementById("status-toast");
+  if (toast) return toast;
+  toast = document.createElement("div");
+  toast.className = "status-toast";
+  toast.id = "status-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.innerHTML = `
+    <img class="status-toast-icon" id="status-toast-icon" src="assets/icon-check.svg" alt="" />
+    <span id="status-toast-message"></span>
+    <button class="status-toast-undo" id="status-toast-undo" type="button" hidden>Undo</button>`;
+  document.body.prepend(toast);
+  const pause = () => clearTimeout(statusToastTimer);
+  const resume = () => {
+    if (toast.classList.contains("status-toast--visible") && !toast.matches(":hover, :focus-within")) startStatusToastTimer();
+  };
+  toast.addEventListener("mouseenter", pause);
+  toast.addEventListener("mouseleave", resume);
+  toast.addEventListener("focusin", pause);
+  toast.addEventListener("focusout", () => setTimeout(resume, 0));
+  toast.querySelector("#status-toast-undo").addEventListener("click", () => { if (statusToastUndo) statusToastUndo(); });
+  return toast;
+}
+
+function showStatusToast(message, { variant = "success", onUndo = null } = {}) {
+  const toast = getStatusToast();
+  toast.classList.toggle("status-toast--warning", variant === "warning");
+  toast.querySelector("#status-toast-icon").src = variant === "warning" ? "assets/icon-warning.svg" : "assets/icon-check.svg";
+  toast.querySelector("#status-toast-message").textContent = message;
+  statusToastUndo = onUndo;
+  toast.querySelector("#status-toast-undo").hidden = !onUndo;
+  toast.classList.add("status-toast--visible");
+  startStatusToastTimer();
+}
+
+function startStatusToastTimer() {
+  clearTimeout(statusToastTimer);
+  statusToastTimer = setTimeout(hideStatusToast, 4000);
+}
+
+function hideStatusToast() {
+  clearTimeout(statusToastTimer);
+  const toast = document.getElementById("status-toast");
+  if (toast) toast.classList.remove("status-toast--visible");
+}
+
+/* Restartable one-shot flash (see .flash--* in common.css). */
+function flashElement(el, variant) {
+  if (!el) return;
+  el.classList.remove("flash--success", "flash--warning");
+  void el.offsetWidth; // restart the animation if it's already applied
+  el.classList.add(`flash--${variant}`);
+  el.addEventListener("animationend", () => el.classList.remove(`flash--${variant}`), { once: true });
+}
+
+/* Text under the status badge for a Published benefit carrying edits made
+   with "Edit details" (see benefit.js persistCurrentBenefit). */
+function revisionNoteText(benefit) {
+  if (!benefit.revision) return "";
+  return benefit.revision.state === "pending" ? "Edits pending approval" : "Unsubmitted edits";
+}
