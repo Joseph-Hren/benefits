@@ -452,6 +452,12 @@ function flashElement(el, variant) {
 
 /* Text under the status badge for a Published benefit carrying edits made
    with "Edit details" (see benefit.js persistCurrentBenefit). */
+/* Text under the status badge for an extension whose parent changed after it
+   was copied, until every changed field has been reviewed. */
+function parentChangeNoteText(benefit) {
+  return benefit.parentChange && benefit.parentChange.fields.length ? "Parent changed" : "";
+}
+
 function revisionNoteText(benefit) {
   if (!benefit.revision) return "";
   return benefit.revision.state === "pending" ? "Edits pending approval" : "Unsubmitted edits";

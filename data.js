@@ -418,6 +418,16 @@ const BENEFIT_SET_A1 = [
     benefitName: "LatAm Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", benefitType: "Airport Lounge Access", benefitId: "7318602", cardTypes: ["Visa Infinite"], effectiveStart: "06/01/2024", effectiveEnd: "12/31/2027", hierarchyLevel: "Ext Lvl 1", status: "published", isCore: true,
     parentBenefitId: "8099791", parentBenefitName: "LatAm Airport Lounge Access: Base",
     baseBenefitId: "8099791", baseBenefitName: "LatAm Airport Lounge Access: Base",
+    /* Prototype demo: an approved change to the parent that this extension
+       hasn't reviewed yet. Copy at creation means nothing flows down on its
+       own; the owner decides per field (see benefit.js renderParentChange). */
+    parentChange: {
+      date: "12/09/2026",
+      fields: [
+        { path: "shortDescription", label: "Benefit Short Description", value: "Airport lounge access for eligible Bradesco cardholders, including one guest per visit." },
+        { path: "longDescription", label: "Benefit Long Description", value: "Provides airport lounge access, including one guest per visit, to eligible Bradesco cardholders, subject to the card type and tier qualifications configured for this benefit." }
+      ]
+    },
     baseRelatedBenefits: [
       { name: "LatAm Airport Lounge Access – Visa Infinite Cardholders: Ext. Lvl 1", children: [
         { name: "LatAm Airport Lounge Access – Visa Infinite Cardholders, Brazil: Ext. Lvl 2", children: [] }

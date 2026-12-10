@@ -135,6 +135,7 @@ function renderBenefitRows() {
           <img class="badge-icon" src="${status.icon}" alt="" />
           <span class="badge-label">${status.label}</span>
         </span>
+        ${parentChangeNoteText(benefit) ? `<p class="revision-note parent-change-flag"><img class="parent-change-flag-icon" src="assets/icon-info.svg" alt="" />${parentChangeNoteText(benefit)}</p>` : ""}
       </td>
     `;
 
@@ -323,8 +324,9 @@ function openOverlay(benefit) {
   const revisionPending = !!(benefit.revision && benefit.revision.state === "pending");
   document.getElementById("overlay").classList.toggle("overlay--no-decision", benefit.status !== "pending-approval" && !revisionPending);
   const revisionNote = document.getElementById("overlay-revision-note");
-  revisionNote.textContent = revisionNoteText(benefit);
-  revisionNote.hidden = !benefit.revision;
+  const overlayNotes = [revisionNoteText(benefit), parentChangeNoteText(benefit)].filter(Boolean);
+  revisionNote.textContent = overlayNotes.join(" · ");
+  revisionNote.hidden = !overlayNotes.length;
 
   document.getElementById("detail-benefit-id").textContent = benefit.benefitId;
   /* effectiveStart/isCore (not startDate/coreOptional) are the fields every
@@ -497,8 +499,10 @@ function submitActionModal() {
 
   const isRevision = !!(updated.revision && updated.revision.state === "pending");
   let historyText;
+  let flaggedChildren = 0;
   if (isRevision && actionModalMode === "approve") {
     historyText = "Edits approved by Visa Admin UI";
+    flaggedChildren = flagChildrenOfChangedParent(updated, updated.revision.live);
     delete updated.revision; // edits are now the live version
   } else if (isRevision && actionModalMode === "reject") {
     historyText = "Edits rejected by Visa Admin UI";
@@ -536,9 +540,10 @@ function submitActionModal() {
   // overlay's shade, so it flashes when the overlay closes.
   if (mode === "approve" || mode === "reject") {
     const variant = mode === "approve" ? "success" : "warning";
-    const message = isRevision
+    let message = isRevision
       ? (mode === "approve" ? "Edits approved and published." : "Edits rejected. The published version is unchanged.")
       : (mode === "approve" ? "Benefit approved and published." : "Benefit rejected.");
+    if (flaggedChildren) message += ` ${flaggedChildren === 1 ? "1 child benefit" : `${flaggedChildren} child benefits`} flagged for review.`;
     showStatusToast(message, { variant });
     flashElement(document.getElementById("overlay-status-badge"), variant);
     pendingRowFlash = { benefitId: updated.benefitId, variant };
@@ -548,6 +553,44 @@ function submitActionModal() {
 }
 
 let pendingRowFlash = null;
+
+/* "Parent changed": when a parent's edits are approved, each direct child
+   whose copy now differs gets a review flag (benefit.js renderParentChange).
+   Nothing is copied down. Prototype scope: the LatAm Airport Lounge Access
+   family only, and the two description fields Edit details can change. */
+const PARENT_CHANGE_FAMILY = "8099791";
+const PARENT_CHANGE_FIELDS = [["shortDescription", "Benefit Short Description"], ["longDescription", "Benefit Long Description"]];
+
+function flagChildrenOfChangedParent(parent, before) {
+  if (parent.benefitId !== PARENT_CHANGE_FAMILY && parent.baseBenefitId !== PARENT_CHANGE_FAMILY) return 0;
+  const changed = PARENT_CHANGE_FIELDS.filter(([path]) => before[path] !== parent[path]);
+  if (!changed.length) return 0;
+  const createdIds = new Set(getCreatedBenefits().map((b) => b.benefitId));
+  const children = [
+    ...getAllBenefitRows().filter((b) => b.parentBenefitId === parent.benefitId),
+    ...getChildrenOf(parent.benefitId)
+  ];
+  let count = 0;
+  children.forEach((row) => {
+    const child = deriveFullBenefitPage(row);
+    // A newer change to the same field replaces the older one.
+    const fields = ((child.parentChange && child.parentChange.fields) || [])
+      .filter((f) => !changed.some(([path]) => path === f.path));
+    changed.forEach(([path, label]) => {
+      if (child[path] !== parent[path]) fields.push({ path, label, value: parent[path] });
+    });
+    if (!fields.length) return;
+    child.parentChange = { date: getBusinessToday(), fields };
+    if (createdIds.has(child.benefitId)) {
+      saveCreatedBenefit(child);
+    } else {
+      child.pageSaved = true;
+      saveBenefitOverride(child);
+    }
+    count++;
+  });
+  return count;
+}
 
 function initActionModalControls() {
   document.getElementById("action-modal-cancel").addEventListener("click", closeActionModal);

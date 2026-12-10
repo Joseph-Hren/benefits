@@ -637,6 +637,66 @@ function renderBenefitPage(benefit) {
 
   // indeterminate is a DOM property, not an HTML attribute -- set it post-render
   document.querySelectorAll('[data-indeterminate="true"]').forEach((cb) => { cb.indeterminate = true; });
+  renderParentChange(benefit);
+}
+
+/* "Parent changed" review. Children are copies of their parent, so an
+   approved parent change never flows down by itself. Each changed field gets
+   a message under it with two choices, and the flag clears once every field
+   has one. */
+const PARENT_CHANGE_BOXES = { shortDescription: "basics-short-description", longDescription: "basics-long-description" };
+
+function renderParentChange(benefit) {
+  // The boxes sit in the static field wrappers, which survive a re-render.
+  document.querySelectorAll(".parent-change").forEach((el) => el.remove());
+  const note = document.getElementById("benefit-parent-note");
+  const fields = (benefit.parentChange && benefit.parentChange.fields) || [];
+  note.hidden = !fields.length;
+  if (!fields.length) return;
+  const count = fields.length === 1 ? "1 field" : `${fields.length} fields`;
+  document.getElementById("benefit-parent-note-text").textContent =
+    `The parent benefit, ${benefit.parentBenefitName}, changed ${count} on ${benefit.parentChange.date}. Review ${fields.length === 1 ? "it" : "them"} below.`;
+  fields.forEach((field) => {
+    const box = document.getElementById(PARENT_CHANGE_BOXES[field.path]);
+    if (!box) return;
+    box.closest(".form-field").insertAdjacentHTML("beforeend", `
+      <div class="parent-change">
+        <p class="parent-change-text"><img class="parent-change-icon" src="assets/icon-info.svg" alt="" />Parent now says: “${escapeHtml(field.value)}”</p>
+        <div class="parent-change-actions">
+          <button class="btn btn--secondary btn--small" type="button" data-action="parent-use" data-path="${field.path}">Use parent value</button>
+          <button class="btn btn--secondary btn--small" type="button" data-action="parent-keep" data-path="${field.path}">Keep current value</button>
+        </div>
+      </div>`);
+  });
+}
+
+function resolveParentChange(path, useParent) {
+  const fields = currentBenefit.parentChange.fields;
+  const field = fields.find((f) => f.path === path);
+  // On a published benefit, using the parent's value is an edit like any
+  // other: it goes to approval as a revision, and the live version stays up.
+  // A reject restores the snapshot, which brings this field's flag back too.
+  const goesToApproval = useParent && currentBenefit.status === "published" && !currentIsEditMode;
+  if (goesToApproval && !currentBenefit.revision) {
+    const live = JSON.parse(JSON.stringify(currentBenefit));
+    currentBenefit.revision = { state: "pending", live };
+  } else if (goesToApproval) {
+    currentBenefit.revision.state = "pending";
+  }
+  if (useParent) setPath(currentBenefit, path, field.value);
+  currentBenefit.parentChange.fields = fields.filter((f) => f !== field);
+  currentBenefit.history.push({
+    date: getBusinessToday(),
+    text: `${useParent ? "Used parent value" : "Kept current value"} for ${field.label} by Visa Admin UI`
+  });
+  const done = !currentBenefit.parentChange.fields.length;
+  if (done) delete currentBenefit.parentChange;
+  saveBenefitOverrideOrCreated();
+  scheduleRerender();
+  const first = useParent
+    ? (goesToApproval ? "Parent value sent for approval. The published version stays live until it's approved." : "Parent value applied.")
+    : "Current value kept.";
+  showStatusToast(done ? `${first} All parent changes reviewed.` : first);
 }
 
 function animateScrollTo(targetY, duration) {
@@ -1427,6 +1487,8 @@ function initBenefitPageControls() {
       scheduleRerender();
     } else if (action === "remove-language") {
       removeLanguage(Number(actionEl.dataset.index));
+    } else if (action === "parent-use" || action === "parent-keep") {
+      resolveParentChange(actionEl.dataset.path, action === "parent-use");
     } else if (action === "clear-document") {
       // Blanks the filename rather than removing the entry -- the category
       // slot stays in place so it can be re-uploaded later, and so it keeps

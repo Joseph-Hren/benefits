@@ -789,3 +789,15 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator {
 .revision-note[hidden] {
   display: none;
 }
+
+/* "Parent changed" flag under a menu status badge */
+.parent-change-flag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.parent-change-flag-icon {
+  width: 12px;
+  height: 12px;
+}
