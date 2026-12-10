@@ -274,6 +274,19 @@
     <div id="upload-doc-content"></div>
   </div>
 
+  <div class="overlay-shade" id="leave-shade"></div>
+
+  <div class="overlay overlay--narrow leave-overlay" id="leave-overlay" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-text">
+    <div class="overlay-header">
+      <h2 class="overlay-title" id="leave-title">Leave without saving?</h2>
+    </div>
+    <p class="leave-text" id="leave-text">You have unsaved edits on this benefit. If you leave now, they&rsquo;ll be lost.</p>
+    <div class="overlay-actions">
+      <button class="btn btn--secondary" type="button" id="leave-keep">Keep editing</button>
+      <button class="btn btn--primary" type="button" id="leave-go">Leave without saving</button>
+    </div>
+  </div>
+
   <footer class="page-footer">
     <div class="footer-brand">
       <svg class="footer-logo" width="71" height="23" viewBox="0 0 71 23" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa">

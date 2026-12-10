@@ -801,3 +801,24 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator {
   width: 12px;
   height: 12px;
 }
+
+/* Family tree links (sidebar + menu overlay): a button styled as a link */
+.related-benefits-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-link);
+  text-align: left;
+  cursor: pointer;
+}
+
+.related-benefits-link:hover {
+  text-decoration: underline;
+}
+
+.related-benefits-link:focus-visible {
+  outline: 2px solid var(--text-link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

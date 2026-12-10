@@ -638,6 +638,38 @@ function renderBenefitPage(benefit) {
   // indeterminate is a DOM property, not an HTML attribute -- set it post-render
   document.querySelectorAll('[data-indeterminate="true"]').forEach((cb) => { cb.indeterminate = true; });
   renderParentChange(benefit);
+  if (captureEditBaseline) {
+    editBaseline = JSON.stringify(currentBenefit);
+    captureEditBaseline = false;
+  }
+}
+
+/* Unsaved-edits warning. The baseline is the benefit as it stood when the
+   page opened, when Edit was clicked, or at the last save; anything
+   different after that is unsaved. Covers Cancel, the Benefits tab and the
+   sidebar family links. Browser back, refresh and closing the tab are out
+   of scope for the prototype. */
+let editBaseline = null;
+let captureEditBaseline = true;
+let pendingLeave = null;
+
+function hasUnsavedEdits() {
+  return currentIsEditMode && editBaseline !== null && JSON.stringify(currentBenefit) !== editBaseline;
+}
+
+function confirmLeave(go) {
+  if (!hasUnsavedEdits()) {
+    go();
+    return;
+  }
+  pendingLeave = go;
+  showOverlayEl(document.getElementById("leave-shade"), document.getElementById("leave-overlay"));
+  document.getElementById("leave-keep").focus();
+}
+
+function closeLeaveOverlay() {
+  pendingLeave = null;
+  hideOverlayEl(document.getElementById("leave-shade"), document.getElementById("leave-overlay"));
 }
 
 /* "Parent changed" review. Children are copies of their parent, so an
@@ -751,6 +783,7 @@ function saveBenefitOverrideOrCreated() {
     saveBenefitOverride(currentBenefit);
   }
   sessionStorage.setItem("activeBenefit", JSON.stringify(currentBenefit));
+  captureEditBaseline = true; // saved, so the next render is the new baseline
 }
 
 /* Re-rendering replaces the DOM subtree of whichever element the current
@@ -1244,9 +1277,19 @@ function applyValidationErrors(errors, scrollToFirst) {
 }
 
 function initBenefitPageControls() {
-  document.getElementById("benefit-cancel-top").addEventListener("click", navigateToMenu);
-  document.getElementById("benefit-cancel-footer").addEventListener("click", navigateToMenu);
-  document.querySelector('.topnav-tab[data-nav="benefits"]').addEventListener("click", navigateToMenu);
+  document.getElementById("benefit-cancel-top").addEventListener("click", () => confirmLeave(navigateToMenu));
+  document.getElementById("benefit-cancel-footer").addEventListener("click", () => confirmLeave(navigateToMenu));
+  document.querySelector('.topnav-tab[data-nav="benefits"]').addEventListener("click", () => confirmLeave(navigateToMenu));
+  document.getElementById("leave-keep").addEventListener("click", closeLeaveOverlay);
+  document.getElementById("leave-shade").addEventListener("click", closeLeaveOverlay);
+  document.getElementById("leave-go").addEventListener("click", () => {
+    const go = pendingLeave;
+    pendingLeave = null;
+    if (go) go();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && pendingLeave) closeLeaveOverlay();
+  });
 
   document.getElementById("benefit-create-extension-top").addEventListener("click", () => {
     if (currentBenefit) navigateToExtension(currentBenefit);
@@ -1264,6 +1307,7 @@ function initBenefitPageControls() {
   document.querySelectorAll(".benefit-edit-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       manualEditOverride = true;
+      captureEditBaseline = true;
       if (currentBenefit.status === "published" && !currentBenefit.revision) {
         const { revision, ...live } = currentBenefit;
         liveSnapshot = JSON.parse(JSON.stringify(live));

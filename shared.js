@@ -61,6 +61,38 @@ function renderWizard(wizardState, containerId = "overlay-wizard") {
   `;
 }
 
+/* The family tree stores names only, so each name is matched back to its
+   benefit: one made this session (New Benefit / Create Extension) or one from
+   data.js, with any saved edits applied. */
+function findBenefitByName(name) {
+  const created = getCreatedBenefits().find((b) => b.benefitName === name);
+  if (created) return created;
+  for (const set of BENEFIT_ROW_SETS) {
+    const row = set.find((b) => b.benefitName === name);
+    if (row) return applyBenefitOverride({ ...PLACEHOLDER_BENEFIT, ...row });
+  }
+  return null;
+}
+
+/* Every family member except the one being viewed links to its benefit page.
+   A name with no matching benefit stays plain text. */
+function relatedBenefitLabel(name, currentName) {
+  if (name === currentName || !findBenefitByName(name)) return name;
+  return `<button class="related-benefits-link" type="button" data-benefit-name="${name.replace(/"/g, "&quot;")}">${name}</button>`;
+}
+
+/* One handler for both the sidebar and the menu overlay. On the benefit page,
+   confirmLeave (benefit.js) checks for unsaved edits first. */
+document.addEventListener("click", (event) => {
+  const link = event.target.closest(".related-benefits-link");
+  if (!link) return;
+  const benefit = findBenefitByName(link.dataset.benefitName);
+  if (!benefit) return;
+  const go = () => navigateToBenefitPage(benefit);
+  if (typeof confirmLeave === "function") confirmLeave(go);
+  else go();
+});
+
 function countRelatedBenefits(nodes) {
   return nodes.reduce((total, node) => total + 1 + countRelatedBenefits(node.children || []), 0);
 }
@@ -70,7 +102,7 @@ function renderRelatedBenefitNodes(nodes, currentName) {
     .map((node) => {
       const nested = node.children && node.children.length ? renderRelatedBenefitNodes(node.children, currentName) : "";
       const currentClass = node.name === currentName ? " related-benefits-current" : "";
-      return `<li class="${currentClass}">${node.name}${nested}</li>`;
+      return `<li class="${currentClass}">${relatedBenefitLabel(node.name, currentName)}${nested}</li>`;
     })
     .join("");
   return `<ul class="related-benefits-children">${items}</ul>`;
@@ -82,7 +114,7 @@ function renderRelatedBenefits(benefit, rootLabel = benefit.benefitName, current
   }
   const rootCurrentClass = rootLabel === currentName ? " related-benefits-current" : "";
   return `
-    <li class="related-benefits-root${rootCurrentClass}">${rootLabel}
+    <li class="related-benefits-root${rootCurrentClass}">${relatedBenefitLabel(rootLabel, currentName)}
       ${renderRelatedBenefitNodes(benefit.relatedBenefits, currentName)}
     </li>
   `;

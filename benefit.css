@@ -960,3 +960,13 @@
   display: flex;
   gap: 8px;
 }
+
+/* Unsaved-edits warning */
+.leave-overlay {
+  max-width: 440px;
+}
+
+.leave-text {
+  margin: 0 0 24px;
+  font-size: 14px;
+}
